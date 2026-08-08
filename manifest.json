@@ -1,0 +1,21 @@
+{
+  "name": "DIVINER",
+  "short_name": "DIVINER",
+  "description": "A browser bench for the Proxmark3 over Web Serial. A Green Shoe Garage Field Instrument (FI-194).",
+  "id": "/diviner/",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0f0d",
+  "theme_color": "#0b0f0d",
+  "categories": ["utilities", "developer", "productivity"],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

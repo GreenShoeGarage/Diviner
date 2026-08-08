@@ -1,0 +1,20 @@
+{
+  "_note": "Catalog entry for DIVINER. Adapt field names to match the actual Field Instruments catalog schema; the shape below mirrors the common FI fields (id, slug, name, tagline, description, tags, version, status, license, url).",
+  "id": "FI-194",
+  "slug": "diviner",
+  "name": "DIVINER",
+  "tagline": "A Proxmark3 bench in a browser tab.",
+  "description": "Single-file browser bench that speaks the Proxmark3 wire protocol over Web Serial. Tune the antenna, identify and read HF/LF cards, hold APDU conversations, sniff a 14a exchange and recover a MIFARE Classic key with MFKey64 in-browser, emulate and write (magic Gen1a, T55xx, EM410x clone), and reach RDV4 depth (capabilities, smartcard, standalone). Ships with a hardware-free demo fixture and an honest firmware-vs-client boundary.",
+  "tags": ["rfid", "nfc", "proxmark3", "web-serial", "mifare", "iclass", "em410x", "t55xx", "security", "single-file", "offline"],
+  "family": "Field Instruments",
+  "siblings": ["TESSERA (FI-169)", "PORPOISE (FI-162)", "BINNACLE (FI-073)", "DRAGNET (FI-123)"],
+  "version": "1.6.0",
+  "status": "review",
+  "license": "GPL-3.0",
+  "requires": "Chromium-based browser for Web Serial; Proxmark3 (RRG/Iceman) for live use; RDV4 for flash/smartcard panels",
+  "pwa": true,
+  "url": "https://greenshoegarage.com/fi/diviner",
+  "repo": "https://github.com/greenshoegarage/diviner",
+  "signature": "THE TUNE - a twin-needle antenna resonance gauge",
+  "credits": "Protocol + crapto1 from RfidResearchGroup/proxmark3 (GPL-3.0)"
+}

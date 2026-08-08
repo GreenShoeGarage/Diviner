@@ -1,0 +1,2081 @@
+<!DOCTYPE html>
+<!-- DIVINER :: index.html :: v1.6.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f0d">
+<meta name="application-name" content="DIVINER">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DIVINER">
+<meta name="description" content="DIVINER: a browser bench for the Proxmark3 over Web Serial. A Green Shoe Garage Field Instrument.">
+<title>DIVINER</title>
+<style>
+:root{
+  --bg:#0b0f0d; --panel:#111714; --panel2:#0e130f; --ink:#d8e0d2; --muted:#8aa08c;
+  --line:#1c2a22; --line2:#25382d; --accent:#c98a3a; --phos:#46e0c8; --amber:#e6b34a;
+  --danger:#e5715e; --ok:#5fbf7a; --focus:#8fd0ff; --radius:10px;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:"Inter",system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+}
+[data-theme="copper"]{
+  --bg:#14100b; --panel:#1c150d; --panel2:#160f08; --ink:#ece2d0; --muted:#b39a76;
+  --line:#33260f; --line2:#4a3717; --accent:#d9974a; --phos:#6fe0c0; --amber:#f0c25f;
+  --danger:#ea7a63; --ok:#7fd090; --focus:#ffd79a;
+}
+[data-theme="hc"]{
+  --bg:#000; --panel:#0a0a0a; --panel2:#000; --ink:#ffffff; --muted:#cfcfcf;
+  --line:#666; --line2:#888; --accent:#ffd24a; --phos:#00ffcc; --amber:#ffcf33;
+  --danger:#ff8a72; --ok:#66ff99; --focus:#ffffff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--sans)}
+body{min-height:100vh;font-size:15px;line-height:1.5}
+h1,h2,h3{margin:0;font-weight:650;letter-spacing:.02em}
+a{color:var(--accent)}
+button,select,input,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+.mono{font-family:var(--mono)}
+.small{font-size:12.5px}
+.muted{color:var(--muted)}
+.hidden{display:none !important}
+
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px 64px}
+header.app{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 82%,transparent));
+  backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:12px 16px}
+.hbar{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand .logo{font-family:var(--mono);font-weight:700;letter-spacing:.34em;font-size:18px;color:var(--ink)}
+.brand .logo b{color:var(--accent)}
+.brand .ver{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.06em}
+.spacer{flex:1}
+.pill{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  border:1px solid var(--line2);border-radius:999px;padding:4px 10px;color:var(--muted);display:inline-flex;gap:7px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);box-shadow:0 0 0 0 transparent}
+.dot.live{background:var(--phos);box-shadow:0 0 10px var(--phos)}
+.dot.demo{background:var(--amber)}
+.dot.off{background:#555}
+.iconbtn{background:var(--panel);border:1px solid var(--line2);border-radius:8px;padding:7px 11px;color:var(--ink);
+  font-size:12.5px;letter-spacing:.03em;min-height:40px}
+.iconbtn:hover{border-color:var(--accent)}
+
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap;margin:18px 0 8px}
+nav.tabs button{background:transparent;border:1px solid transparent;border-bottom:2px solid transparent;color:var(--muted);
+  padding:9px 13px;border-radius:8px 8px 0 0;letter-spacing:.14em;text-transform:uppercase;font-size:11.5px;font-family:var(--mono);min-height:42px}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--line2);border-bottom-color:var(--accent);background:var(--panel)}
+nav.tabs button:hover{color:var(--ink)}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.panel + .panel{margin-top:16px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}
+.g12{grid-template-columns:1.1fr .9fr}
+@media(max-width:820px){.g2,.g12{grid-template-columns:1fr}}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.sect-title{font-size:16px;letter-spacing:.02em;margin-bottom:2px}
+.help{color:var(--muted);font-size:13px;margin:4px 0 14px}
+.btn{background:var(--accent);color:#161009;border:1px solid var(--accent);border-radius:8px;padding:10px 15px;font-weight:650;letter-spacing:.02em;min-height:44px}
+[data-theme="hc"] .btn{color:#000}
+.btn:hover{filter:brightness(1.06)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line2);font-weight:550}
+.btn.ghost:hover{border-color:var(--accent)}
+.btn.warn{background:transparent;color:var(--danger);border-color:var(--danger)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+label.fld{display:flex;flex-direction:column;gap:5px;font-size:12px;letter-spacing:.04em;color:var(--muted);text-transform:uppercase;font-family:var(--mono)}
+input[type=text],select,textarea{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:9px 11px;color:var(--ink);min-height:40px}
+textarea{min-height:88px;resize:vertical;font-family:var(--mono);font-size:13px;line-height:1.45}
+input[type=text].mono{font-family:var(--mono)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-family:var(--mono);font-size:13px}
+.kv b{color:var(--muted);font-weight:500}
+.tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line2);border-radius:6px;padding:2px 7px;color:var(--muted)}
+.tag.fw{color:var(--phos);border-color:color-mix(in srgb,var(--phos) 45%,var(--line2))}
+.tag.cl{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 45%,var(--line2))}
+.note{border-left:3px solid var(--accent);background:var(--panel2);padding:10px 13px;border-radius:0 8px 8px 0;font-size:13px;color:var(--muted)}
+.note.warn{border-left-color:var(--amber)}
+.note.ok{border-left-color:var(--phos)}
+.pfx{font-family:var(--mono,monospace);font-size:12px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line2);
+  border-radius:10px;padding:11px 16px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:50;font-size:13.5px;max-width:90vw}
+.toast.err{border-color:var(--danger);color:var(--ink)}
+
+/* signature: THE TUNE gauge */
+.tune-wrap{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.gauge{background:radial-gradient(120% 120% at 50% 0%,var(--panel2),var(--bg));border:1px solid var(--line2);border-radius:14px;padding:8px}
+.gauge svg{display:block}
+.readouts{display:flex;gap:14px;flex-wrap:wrap}
+.reado{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 14px;min-width:120px}
+.reado .lab{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.reado .val{font-family:var(--mono);font-size:26px;color:var(--phos);line-height:1.15;margin-top:2px}
+.reado .val small{font-size:13px;color:var(--muted)}
+.reado.dim .val{color:var(--muted)}
+.legend{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.04em}
+
+.feed{background:var(--panel2);border:1px solid var(--line);border-radius:8px;max-height:320px;overflow:auto;font-family:var(--mono);font-size:12px}
+.feed .line{padding:6px 10px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:baseline}
+.feed .line:last-child{border-bottom:none}
+.feed .ts{color:var(--muted);white-space:nowrap}
+.feed .dir{white-space:nowrap;letter-spacing:.06em}
+.feed .tx{color:var(--amber)} .feed .rx{color:var(--phos)} .feed .sys{color:var(--muted)}
+.feed .body{word-break:break-all;color:var(--ink)}
+.chip{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-radius:6px;padding:2px 7px;color:var(--muted)}
+.caps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.cap{display:flex;align-items:center;gap:8px;font-size:12.5px;font-family:var(--mono);border:1px solid var(--line);border-radius:7px;padding:6px 9px}
+.cap .b{width:8px;height:8px;border-radius:2px;background:#444}
+.cap.on .b{background:var(--phos)}
+.reflist{display:flex;flex-direction:column;gap:2px}
+.refrow{display:grid;grid-template-columns:170px 1fr auto;gap:10px;align-items:center;padding:7px 8px;border-bottom:1px solid var(--line)}
+.refrow code{font-family:var(--mono);color:var(--ink)}
+@media(max-width:640px){.refrow{grid-template-columns:1fr auto}.refrow .desc{grid-column:1/-1}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body data-theme="night">
+<a class="sr" href="#main">Skip to content</a>
+<header class="app">
+  <div class="hbar">
+    <div class="brand">
+      <span class="logo">DIV<b>I</b>NER</span>
+      <span class="ver" id="verTag">v1.0.0 &middot; FI-194</span>
+    </div>
+    <span class="spacer"></span>
+    <span class="pill" id="connPill"><span class="dot demo" id="connDot"></span><span id="connText">Demo mode</span></span>
+    <button class="iconbtn" id="themeBtn" title="Cycle theme" aria-label="Cycle theme">Theme</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Stations"></nav>
+  <main id="main"></main>
+</div>
+
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============================================================================
+   DIVINER  ::  Proxmark3 Web Serial bench  ::  v1.0.0  ::  GPL-3.0
+   Wire protocol (USB-CDC) reverse-referenced from RfidResearchGroup/proxmark3
+   (GPL-3.0): include/pm3_cmd.h, include/mifare.h, client/src/comms.c,
+   client/src/cmdhw.c. Over USB the CRC is disabled and the postamble carries a
+   sentinel; CRC-14443-A is implemented for verification when a device enables it.
+   ========================================================================== */
+const APP = { name:"DIVINER", version:"1.6.0", fi:"FI-194" };
+
+/* ---------------------------- wire codec (core) --------------------------- */
+const MAGIC_CMD=0x61334d50, MAGIC_RESP=0x62334d50, POST_CMD=0x3361, POST_RESP=0x3362;
+const OPS = {
+  CMD_HARDWARE_RESET:0x0004, CMD_DEBUG_PRINT_STRING:0x0100, CMD_VERSION:0x0107,
+  CMD_STATUS:0x0108, CMD_PING:0x0109, CMD_CAPABILITIES:0x0112, CMD_QUIT_SESSION:0x0113,
+  CMD_STANDALONE:0x0115, CMD_MEASURE_ANTENNA_TUNING:0x0400, CMD_HF_DROPFIELD:0x0430,
+  CMD_HF_ISO14443A_READER:0x0385, CMD_HF_ISO15693_READER:0x0310,
+  CMD_LF_ACQ_RAW_ADC:0x0205, CMD_DOWNLOAD_BIGBUF:0x0207, CMD_DOWNLOADED_BIGBUF:0x0208,
+  CMD_LF_HID_WATCH:0x020B, CMD_LF_IO_WATCH:0x021A, CMD_LF_EM410X_WATCH:0x021C, CMD_LF_AWID_WATCH:0x0221,
+  CMD_LF_T55XX_READBL:0x0214, CMD_LF_T55XX_RESET_READ:0x0216, CMD_LF_EM4X50_INFO:0x0240,
+  CMD_HF_MIFARE_READBL:0x0620, CMD_HF_MIFARE_READSC:0x0621, CMD_HF_ICLASS_READER:0x0394,
+  CMD_HF_ISO14443A_SNIFF:0x0383,
+  CMD_HF_ISO14443A_SIMULATE:0x0384, CMD_HF_MIFARE_WRITEBL:0x0622, CMD_HF_MIFARE_CSETBL:0x0605, CMD_LF_T55XX_WRITEBL:0x0215,
+  CMD_SMART_ATR:0x0143, CMD_SMART_RAW:0x0140, CMD_FLASHMEM_INFO:0x0125,
+  CMD_BREAK_LOOP:0x0118,
+  CMD_ACK:0x00ff, CMD_NACK:0x00fe, CMD_UNKNOWN:0xFFFF
+};
+const OP_NAME = Object.fromEntries(Object.entries(OPS).map(([k,v])=>[v,k]));
+const ISO14A_CONNECT=0x0001;
+
+function packLenNg(len,ng){ return ((len&0x7fff)|(ng?0x8000:0))&0xffff; }
+function unpackLenNg(w){ return {length:w&0x7fff, ng:(w&0x8000)!==0}; }
+
+function encodeCommandNG(cmd,data){
+  const p=data?new Uint8Array(data):new Uint8Array(0);
+  const buf=new Uint8Array(8+p.length+2), dv=new DataView(buf.buffer);
+  dv.setUint32(0,MAGIC_CMD,true); dv.setUint16(4,packLenNg(p.length,true),true); dv.setUint16(6,cmd,true);
+  buf.set(p,8); dv.setUint16(8+p.length,POST_CMD,true); return buf;
+}
+function encodeCommandMIX(cmd,args,data){
+  const a=[args&&args[0]||0,args&&args[1]||0,args&&args[2]||0];
+  const p=data?new Uint8Array(data):new Uint8Array(0), total=24+p.length;
+  const buf=new Uint8Array(8+total+2), dv=new DataView(buf.buffer);
+  dv.setUint32(0,MAGIC_CMD,true); dv.setUint16(4,packLenNg(total,false),true); dv.setUint16(6,cmd,true);
+  dv.setBigUint64(8,BigInt(a[0]),true); dv.setBigUint64(16,BigInt(a[1]),true); dv.setBigUint64(24,BigInt(a[2]),true);
+  buf.set(p,32); dv.setUint16(8+total,POST_CMD,true); return buf;
+}
+function crc14a(bytes){
+  let crc=0x6363;
+  for(let i=0;i<bytes.length;i++){ let ch=(bytes[i]^crc)&0xff; ch=(ch^(ch<<4))&0xff; crc=((crc>>8)^(ch<<8)^(ch<<3)^(ch>>4))&0xffff; }
+  return crc&0xffff;
+}
+class FrameParser{
+  constructor(){ this.buf=new Uint8Array(0); }
+  push(chunk){ const n=new Uint8Array(this.buf.length+chunk.length); n.set(this.buf,0); n.set(chunk,this.buf.length); this.buf=n; }
+  _findMagic(){ for(let i=0;i+4<=this.buf.length;i++){ if(this.buf[i]===0x50&&this.buf[i+1]===0x4d&&this.buf[i+2]===0x33&&this.buf[i+3]===0x62) return i; } return -1; }
+  drain(){
+    const out=[];
+    for(;;){
+      const s=this._findMagic();
+      if(s<0){ if(this.buf.length>3) this.buf=this.buf.slice(this.buf.length-3); break; }
+      if(s>0) this.buf=this.buf.slice(s);
+      if(this.buf.length<10) break;
+      const dv=new DataView(this.buf.buffer,this.buf.byteOffset,this.buf.byteLength);
+      const {length,ng}=unpackLenNg(dv.getUint16(4,true));
+      const status=dv.getInt8(6), reason=dv.getInt8(7), cmd=dv.getUint16(8,true);
+      const frameLen=10+length+2;
+      if(this.buf.length<frameLen) break;
+      const data=this.buf.slice(10,10+length), crc=dv.getUint16(10+length,true);
+      const crcOk=(crc===POST_RESP)||(crc===crc14a(this.buf.slice(0,10+length)));
+      out.push({length,ng,status,reason,cmd,data,crc,crcOk});
+      this.buf=this.buf.slice(frameLen);
+    }
+    return out;
+  }
+}
+function parseCardSelect(data){
+  if(data.length<15) return null;
+  const uidlen=data[10], uid=Array.from(data.slice(0,Math.min(uidlen,10)));
+  const atqa=[data[11],data[12]], sak=data[13], atsLen=data[14];
+  const ats=Array.from(data.slice(15,15+Math.min(atsLen,Math.max(0,data.length-15))));
+  return {uid,uidlen,atqa,sak,atsLen,ats};
+}
+const NON_VOLTAGE=1000;
+function parseTune(data){
+  if(data.length<28) return null;
+  const dv=new DataView(data.buffer,data.byteOffset,data.byteLength);
+  const g=o=>dv.getUint32(o,true);
+  const v=r=>r>NON_VOLTAGE? r/1000.0 : null, d2f=d=>12000.0/(d+1);
+  const peak_f=g(20), divisor=dv.getInt32(24,true);
+  return { lf125:v(g(4)), lf134:v(g(0)), hf:v(g(12)), peakV:v(g(16)),
+           peakF: peak_f>0? d2f(peak_f):null, divisor,
+           raw:{v_lf134:g(0),v_lf125:g(4),v_lfconf:g(8),v_hf:g(12),peak_v:g(16),peak_f,divisor} };
+}
+function extractAscii(data,min){ min=min||4; const out=[]; let cur="";
+  for(let i=0;i<data.length;i++){ const c=data[i]; if(c>=0x20&&c<0x7f) cur+=String.fromCharCode(c); else { if(cur.length>=min) out.push(cur); cur=""; } }
+  if(cur.length>=min) out.push(cur); return out; }
+function cardType(sak,atqa){
+  const s=sak&0xff, a=((atqa&&atqa[1]||0)<<8)|(atqa&&atqa[0]||0);
+  const m={0x00:"MIFARE Ultralight / NTAG (or ISO14443-3 only)",0x08:"MIFARE Classic 1K",0x09:"MIFARE Mini",
+    0x18:"MIFARE Classic 4K",0x10:"MIFARE Plus 2K (SL2)",0x11:"MIFARE Plus 4K (SL2)",
+    0x20:"ISO14443-4 (DESFire / Plus SL3 / JCOP / EMV)",0x28:"JCOP (smartcard w/ MIFARE emul)",
+    0x38:"SmartMX with MIFARE Classic 4K"};
+  if(s in m) return m[s];
+  if(s===0x98||s===0x88) return "MIFARE Classic (7-byte UID variant)";
+  return "Unknown (SAK 0x"+s.toString(16).padStart(2,"0")+", ATQA 0x"+a.toString(16).padStart(4,"0")+")";
+}
+const toHex=(u8)=>Array.from(u8).map(x=>x.toString(16).padStart(2,"0")).join(" ");
+const hexToBytes=(s)=>{ const c=(s||"").replace(/0x/gi,"").replace(/[^0-9a-fA-F]/g,""); const out=[]; for(let i=0;i+2<=c.length;i+=2) out.push(parseInt(c.substr(i,2),16)); return new Uint8Array(out); };
+
+/* ------------------------------- LF core ---------------------------------- */
+// MIX reply split: for ng=0 responses, first 24 bytes of data are 3 u64 LE oldargs
+function decodeMix(frame){
+  if(frame.ng||frame.data.length<24) return { oldarg:[0n,0n,0n], data:frame.data };
+  const dv=new DataView(frame.data.buffer,frame.data.byteOffset,frame.data.byteLength);
+  return { oldarg:[dv.getBigUint64(0,true),dv.getBigUint64(8,true),dv.getBigUint64(16,true)], data:frame.data.slice(24) };
+}
+function reassembleBigBuf(frames,recCmd,total){
+  const out=new Uint8Array(total);
+  for(const f of frames){ if(f.cmd!==recCmd) continue; const {oldarg,data}=decodeMix(f);
+    const offset=Number(oldarg[0]&0xffffffffn), len=Math.min(Number(oldarg[1]&0xffffffffn),data.length,total-offset);
+    if(offset>=0&&offset<total&&len>0) out.set(data.slice(0,len),offset); }
+  return out;
+}
+function em410xFrame(id40){
+  const bits=[]; for(let i=0;i<9;i++) bits.push(1); const cols=[0,0,0,0];
+  for(let r=0;r<10;r++){ const nib=id40[r]&0xf,row=[(nib>>3)&1,(nib>>2)&1,(nib>>1)&1,nib&1]; let p=0;
+    for(let c=0;c<4;c++){ bits.push(row[c]); p^=row[c]; cols[c]^=row[c]; } bits.push(p); }
+  for(let c=0;c<4;c++) bits.push(cols[c]); bits.push(0); return bits;
+}
+function em410xId10(id40){ return id40.map(n=>(n&0xf).toString(16)).join("").toUpperCase(); }
+function em410xEncodeWave(id40,sph,reps,amp,noise){ sph=sph||16;reps=reps||3;amp=amp||60;noise=noise||0;
+  const frame=em410xFrame(id40),half=[]; for(let k=0;k<reps;k++) for(const b of frame){ half.push(b?1:0,b?0:1); }
+  const s=new Int8Array(half.length*sph); let idx=0;
+  for(const h of half){ const base=h?amp:-amp; for(let j=0;j<sph;j++){ let v=base+(noise?((Math.random()*2-1)*noise):0); s[idx++]=Math.max(-128,Math.min(127,Math.round(v))); } }
+  return s;
+}
+function _runLengths(levels){ const runs=[]; let cur=levels[0],len=1; for(let i=1;i<levels.length;i++){ if(levels[i]===cur) len++; else { runs.push({v:cur,len}); cur=levels[i]; len=1; } } runs.push({v:cur,len}); return runs; }
+function _estHalfBit(runs){ const hist=new Map(); for(const r of runs) hist.set(r.len,(hist.get(r.len)||0)+1);
+  const lens=[...hist.keys()].sort((a,b)=>a-b); if(!lens.length) return 0; const maxc=Math.max(...hist.values());
+  const strong=lens.filter(L=>hist.get(L)>=maxc*0.2); return strong[0]||lens[0]; }
+function _toHalfbits(samples){ let mean=0; for(let i=0;i<samples.length;i++) mean+=samples[i]; mean/=samples.length;
+  const levels=new Array(samples.length); for(let i=0;i<samples.length;i++) levels[i]=samples[i]>mean?1:0;
+  const runs=_runLengths(levels),hb=_estHalfBit(runs); if(hb<1) return null;
+  const half=[]; for(const r of runs){ const n=Math.max(1,Math.round(r.len/hb)); for(let k=0;k<n;k++) half.push(r.v); } return {half,hb}; }
+function _manch(half,pol){ const bits=[]; for(let i=0;i+1<half.length;i+=2){ const a=half[i],b=half[i+1];
+  if(a===1&&b===0) bits.push(pol?0:1); else if(a===0&&b===1) bits.push(pol?1:0); else bits.push(2); } return bits; }
+function _em410xFromBits(bits){
+  for(let start=0;start+64<=bits.length;start++){ let ok=true; for(let i=0;i<9;i++) if(bits[start+i]!==1){ ok=false; break; } if(!ok) continue;
+    const body=bits.slice(start+9,start+9+55); if(body.some(b=>b===2)) continue; const cols=[0,0,0,0],nibs=[]; let good=true;
+    for(let r=0;r<10;r++){ const row=body.slice(r*5,r*5+4),par=body[r*5+4]; let p=0;
+      for(let c=0;c<4;c++){ p^=row[c]; cols[c]^=row[c]; } if(p!==par){ good=false; break; } nibs.push((row[0]<<3)|(row[1]<<2)|(row[2]<<1)|row[3]); }
+    if(!good) continue; let colOk=true; for(let c=0;c<4;c++) if(cols[c]!==body[50+c]){ colOk=false; break; } if(!colOk) continue;
+    if(body[54]!==0) continue; return { ok:true, id:nibs.map(n=>n.toString(16)).join("").toUpperCase(), nibbles:nibs, start }; }
+  return { ok:false };
+}
+function em410xDecode(samples){ const conv=_toHalfbits(samples); if(!conv) return { ok:false, reason:"no clock" };
+  for(const pol of [0,1]){ const r=_em410xFromBits(_manch(conv.half,pol)); if(r.ok){ r.polarity=pol; r.halfBit=conv.hb; return r; } }
+  return { ok:false, reason:"no valid EM410x frame", halfBit:conv.hb }; }
+function envelope(samples,buckets){ buckets=buckets||120; const out=[]; const step=samples.length/buckets;
+  for(let b=0;b<buckets;b++){ let lo=127,hi=-128; const s=Math.floor(b*step),e=Math.floor((b+1)*step);
+    for(let i=s;i<e;i++){ if(samples[i]<lo)lo=samples[i]; if(samples[i]>hi)hi=samples[i]; } out.push([lo,hi]); } return out; }
+function wiegand26Encode(fc,cn){ const data=((fc&0xff)<<16)|(cn&0xffff),bits=[]; for(let i=23;i>=0;i--) bits.push((data>>i)&1);
+  const ep=bits.slice(0,12).reduce((a,b)=>a^b,0), op=bits.slice(12,24).reduce((a,b)=>a^b,0)^1; return [ep,...bits,op]; }
+function wiegand26Decode(bits){ if(bits.length!==26) return { ok:false, reason:"expected 26 bits" };
+  const ep=bits[0],body=bits.slice(1,25),op=bits[25];
+  const fc=parseInt(body.slice(0,8).join(""),2), cn=parseInt(body.slice(8,24).join(""),2);
+  const epC=body.slice(0,12).reduce((a,b)=>a^b,0), opC=body.slice(12,24).reduce((a,b)=>a^b,0)^1;
+  return { ok:true, format:"HID H10301 (26-bit)", facility:fc, card:cn, parityOk:(epC===ep&&opC===op) }; }
+function wiegandRaw(bits){ const n=bits.length; let val=0n; for(const b of bits) val=(val<<1n)|BigInt(b);
+  return { ok:true, format:n+"-bit (raw, parity not verified)", bits:n, valueHex:"0x"+val.toString(16).toUpperCase() }; }
+function parseBitString(s){ return (s||"").replace(/[^01]/g,"").split("").filter(Boolean).map(x=>+x); }
+
+/* ------------------------------- HF core ---------------------------------- */
+const ISO14A = { CONNECT:1<<0, NO_DISCONNECT:1<<1, APDU:1<<2, RAW:1<<3, REQUEST_TRIGGER:1<<4,
+  APPEND_CRC:1<<5, SET_TIMEOUT:1<<6, NO_SELECT:1<<7, TOPAZMODE:1<<8, NO_RATS:1<<9, SEND_CHAINING:1<<10, CLEARTRACE:1<<17 };
+const ICLASS_READER = { INIT:0x01, CLEARTRACE:0x02, CREDITKEY:0x08, AIA:0x10, SHALLOW_MOD:0x20 };
+function apduBuild(o){ const d=o.data?Array.from(o.data):[]; const out=[o.cla&0xff,o.ins&0xff,o.p1&0xff,o.p2&0xff];
+  if(d.length){ out.push(d.length&0xff); out.push(...d); } if(o.le!==undefined&&o.le!==null) out.push(o.le&0xff); return new Uint8Array(out); }
+function parseApduResp(bytes){ if(!bytes||bytes.length<2) return { ok:false, reason:"short", data:bytes||new Uint8Array(0) };
+  const sw1=bytes[bytes.length-2],sw2=bytes[bytes.length-1],sw=(sw1<<8)|sw2;
+  return { ok:sw===0x9000, data:bytes.slice(0,bytes.length-2), sw1, sw2, sw, swHex:sw.toString(16).padStart(4,"0").toUpperCase(), meaning:iso7816Status(sw) }; }
+const ISO7816={0x9000:"OK",0x6300:"Authentication failed",0x6700:"Wrong length",0x6982:"Security status not satisfied",0x6983:"File invalid / auth blocked",0x6985:"Conditions of use not satisfied",0x6986:"Command not allowed",0x6A80:"Wrong data",0x6A81:"Function not supported",0x6A82:"File or application not found",0x6A83:"Record not found",0x6A84:"Not enough memory",0x6A86:"Incorrect P1/P2",0x6B00:"Wrong P1/P2",0x6D00:"INS not supported",0x6E00:"CLA not supported",0x6F00:"No precise diagnosis"};
+function iso7816Status(sw){ if(sw in ISO7816) return ISO7816[sw]; const hi=sw>>8;
+  if(hi===0x61) return "OK, "+(sw&0xff)+" bytes still available (GET RESPONSE)";
+  if(hi===0x6C) return "Wrong Le, correct length is "+(sw&0xff);
+  if(hi===0x63) return "Warning, counter "+(sw&0x0f);
+  if(hi===0x62||hi===0x64) return "Warning, state 0x"+(sw&0xff).toString(16);
+  return "Status 0x"+sw.toString(16).padStart(4,"0").toUpperCase(); }
+function desfireWrap(cmd,data){ return apduBuild({cla:0x90,ins:cmd,p1:0,p2:0,data,le:0x00}); }
+const DESFIRE_ST={0x00:"Operation OK",0x0C:"No changes",0x0E:"Out of EEPROM",0x1C:"Illegal command code",0x1E:"Integrity error",0x40:"No such key",0x7E:"Length error",0x9D:"Permission denied",0x9E:"Parameter error",0xA0:"Application not found",0xA1:"Application integrity error",0xAE:"Authentication error",0xAF:"Additional frame expected",0xBE:"Boundary error",0xC1:"PICC integrity error",0xCA:"Command aborted",0xCD:"PICC disabled",0xCE:"Count error",0xDE:"Duplicate",0xEE:"EEPROM error",0xF0:"File not found",0xF1:"File integrity error"};
+function desfireStatus(code){ return DESFIRE_ST[code&0xff]||("Status 0x"+(code&0xff).toString(16)); }
+function parseDesfireVersion(hw,sw,prod){ const vendor=v=>v===0x04?"NXP":("0x"+v.toString(16));
+  const storage=b=>{ if(b===0) return "0"; const n=b>>1,val=1<<n; return (b&1)?(">"+val+" bytes"):(val+" bytes"); }; const out={};
+  if(hw&&hw.length>=7){ out.hwVendor=vendor(hw[0]); out.hwType=hw[1]; out.hwVersion=hw[3]+"."+hw[4]; out.storage=storage(hw[5]); out.protocol="0x"+hw[6].toString(16); }
+  if(sw&&sw.length>=7) out.swVersion=sw[3]+"."+sw[4];
+  if(prod&&prod.length>=7) out.uid=Array.from(prod.slice(0,7)).map(x=>x.toString(16).padStart(2,"0")).join("").toUpperCase();
+  return out; }
+function tlvWalk(bytes){ const out=[]; let i=0;
+  while(i<bytes.length){ let tag=bytes[i++]; if((tag&0x1f)===0x1f) tag=(tag<<8)|bytes[i++]; if(i>=bytes.length) break;
+    let len=bytes[i++]; if(len&0x80){ const n=len&0x7f; len=0; for(let k=0;k<n;k++) len=(len<<8)|bytes[i++]; }
+    const val=bytes.slice(i,i+len); i+=len; out.push({tag,len,val});
+    const constructed=(tag&0x20)!==0||((tag>>8)&0x20)!==0; if(constructed) tlvWalk(val).forEach(c=>out.push(c)); }
+  return out; }
+function parsePPSE(fci){ const aids=[]; tlvWalk(fci).forEach(t=>{ const bare=t.tag&0xff; if(t.tag===0x4f||bare===0x4f) aids.push(Array.from(t.val).map(x=>x.toString(16).padStart(2,"0")).join("").toUpperCase()); });
+  return { aids:[...new Set(aids)] }; }
+const URI_PREFIX=["","http://www.","https://www.","http://","https://","tel:","mailto:","ftp://anonymous:anonymous@","ftp://ftp.","ftps://","sftp://","smb://","nfs://","ftp://","dav://","news:","telnet://","imap:","rtsp://","urn:","pop:","sip:","sips:","tftp:","btspp://","btl2cap://","btgoep://","tcpobex://","irdaobex://","file://","urn:epc:id:","urn:epc:tag:","urn:epc:pat:","urn:epc:raw:","urn:epc:","urn:nfc:"];
+function parseNdefFile(bytes){ if(bytes.length<2) return { ok:false, reason:"too short" };
+  const nlen=(bytes[0]<<8)|bytes[1]; const msg=bytes.slice(2,2+nlen); return { ok:true, nlen, records:parseNdefMessage(msg) }; }
+function parseNdefMessage(msg){ const recs=[]; let i=0;
+  while(i<msg.length){ const hdr=msg[i++]; const tnf=hdr&0x07,sr=(hdr&0x10)!==0; const typeLen=msg[i++];
+    let payLen; if(sr) payLen=msg[i++]; else { payLen=(msg[i]<<24)|(msg[i+1]<<16)|(msg[i+2]<<8)|msg[i+3]; i+=4; }
+    const idLen=(hdr&0x08)?msg[i++]:0; const type=msg.slice(i,i+typeLen); i+=typeLen; i+=idLen; const payload=msg.slice(i,i+payLen); i+=payLen;
+    const t=String.fromCharCode.apply(null,type); let decoded=null;
+    if(tnf===1&&t==="U"){ const pfx=URI_PREFIX[payload[0]]||""; decoded={kind:"URI",value:pfx+String.fromCharCode.apply(null,payload.slice(1))}; }
+    else if(tnf===1&&t==="T"){ const st=payload[0],langLen=st&0x3f; decoded={kind:"Text",value:String.fromCharCode.apply(null,payload.slice(1+langLen))}; }
+    recs.push({tnf,type:t,decoded}); if((hdr&0x40)!==0) break; }
+  return recs; }
+function mfReadblockReq(blockno,keytype,key6){ const out=new Uint8Array(8); out[0]=blockno&0xff; out[1]=keytype&0xff; out.set(key6.slice(0,6),2); return out; }
+function mfSectorOfBlock(b){ return b<128?(b>>2):(32+((b-128)>>4)); }
+function mfBlocksInSector(s){ return s<32?4:16; }
+function mfIsTrailer(b){ return b<128?((b&3)===3):(((b-128)&15)===15); }
+function mfParseTrailer(b){ return { keyA:Array.from(b.slice(0,6)), access:Array.from(b.slice(6,10)), keyB:Array.from(b.slice(10,16)) }; }
+function parseIclassResp(data){ if(data.length<9) return { ok:false, reason:"short" }; const status=data[0];
+  if(status===0x00) return { ok:false, reason:"no card (null)" };
+  return { ok:true, status, csn:Array.from(data.slice(1,9)).map(x=>x.toString(16).padStart(2,"0")).join("").toUpperCase() }; }
+
+/* ------------------------- crapto1 / MFKey64 core -------------------------- */
+/* Ported byte-faithfully from RfidResearchGroup/proxmark3 (GPL-3.0): crypto1.c, crapto1.c, mfkey.c. */
+const LF_POLY_ODD=0x29CE5C, LF_POLY_EVEN=0x870804;
+const c1bit=(x,n)=>((x>>>n)&1); const bebit=(x,n)=>c1bit(x,(n^24));
+function evenparity32(x){ x>>>=0; x^=x>>>16; x^=x>>>8; x^=x>>>4; x^=x>>>2; x^=x>>>1; return x&1; }
+function c1filter(x){ x>>>=0; let f=0;
+  f|=(0xf22c0>>>(x&0xf))&16; f|=(0x6c9c0>>>((x>>>4)&0xf))&8; f|=(0x3c8b0>>>((x>>>8)&0xf))&4;
+  f|=(0x1e458>>>((x>>>12)&0xf))&2; f|=(0x0d938>>>((x>>>16)&0xf))&1; return (0xEC57E80A>>>f)&1; }
+function prng_successor(x,n){ x>>>=0;
+  x=(((x>>>8)&0xff00ff)|((x&0xff00ff)<<8))>>>0; x=((x>>>16)|(x<<16))>>>0;
+  while(n--){ x=((x>>>1)|((((x>>>16)^(x>>>18)^(x>>>19)^(x>>>21))&1)<<31))>>>0; }
+  x=(((x>>>8)&0xff00ff)|((x&0xff00ff)<<8))>>>0; x=((x>>>16)|(x<<16))>>>0; return x>>>0; }
+function crypto1_init(key){ let odd=0,even=0;
+  for(let i=47;i>0;i-=2){ odd=((odd<<1)|Number((key>>BigInt((i-1)^7))&1n))>>>0; even=((even<<1)|Number((key>>BigInt(i^7))&1n))>>>0; }
+  return {odd,even}; }
+function crypto1_bit(s,inp,isEnc){ const ret=c1filter(s.odd); let feedin=ret&(isEnc?1:0);
+  feedin^=(inp?1:0); feedin^=(LF_POLY_ODD&s.odd); feedin^=(LF_POLY_EVEN&s.even);
+  s.even=((s.even<<1)|evenparity32(feedin))>>>0; const t=s.odd; s.odd=s.even; s.even=t; return ret; }
+function crypto1_word(s,inp,isEnc){ inp>>>=0; let ret=0; for(let i=0;i<32;i++){ const b=crypto1_bit(s,bebit(inp,i),isEnc); ret=(ret|(b<<(24^i)))>>>0; } return ret>>>0; }
+function crypto1_get_lfsr(s){ let lfsr=0n; for(let i=23;i>=0;--i){ lfsr=(lfsr<<1n)|BigInt(c1bit(s.odd,i^3)); lfsr=(lfsr<<1n)|BigInt(c1bit(s.even,i^3)); } return lfsr; }
+function lfsr_rollback_bit(s,inp,fb){ s.odd&=0xffffff; let t=s.odd; s.odd=s.even; s.even=t;
+  let out=s.even&1; s.even=s.even>>>1; out^=(LF_POLY_EVEN&s.even); out^=(LF_POLY_ODD&s.odd); out^=(inp?1:0);
+  const ret=c1filter(s.odd); out^=(ret&(fb?1:0)); s.even=(s.even|(evenparity32(out)<<23))>>>0; return ret; }
+function lfsr_rollback_word(s,inp,fb){ inp>>>=0; let ret=0; for(let i=31;i>=0;--i){ const b=lfsr_rollback_bit(s,bebit(inp,i),fb); ret=(ret|(b<<(24^i)))>>>0; } return ret>>>0; }
+function extend_table_simple(T,endRef,bit_){ let tbl=0; T[tbl]=(T[tbl]<<1)>>>0;
+  while(tbl<=endRef.v){ const tf=c1filter(T[tbl]);
+    if((tf^c1filter((T[tbl]|1)>>>0))!==0){ T[tbl]=(T[tbl]|(tf^bit_))>>>0; }
+    else if(tf===bit_){ endRef.v++; tbl++; T[endRef.v]=T[tbl]; T[tbl]=(T[tbl-1]|1)>>>0; }
+    else { T[tbl]=T[endRef.v]; tbl--; endRef.v--; }
+    tbl++; T[tbl]=(T[tbl]<<1)>>>0; } }
+const _S1=[0x62141,0x310A0,0x18850,0x0C428,0x06214,0x0310A,0x85E30,0xC69AD,0x634D6,0xB5CDE,0xDE8DA,0x6F46D,0xB3C83,0x59E41,0xA8995,0xD027F,0x6813F,0x3409F,0x9E6FA];
+const _S2=[0x3A557B00,0x5D2ABD80,0x2E955EC0,0x174AAF60,0x0BA557B0,0x05D2ABD8,0x0449DE68,0x048464B0,0x42423258,0x278192A8,0x156042D0,0x0AB02168,0x43F89B30,0x61FC4D98,0x765EAD48,0x7D8FDD20,0x7EC7EE90,0x7F63F748,0x79117020];
+const _T1=[0x4F37D,0x279BE,0x97A6A,0x4BD35,0x25E9A,0x12F4D,0x097A6,0x80D66,0xC4006,0x62003,0xB56B4,0x5AB5A,0xA9318,0xD0F39,0x6879C,0xB057B,0x582BD,0x2C15E,0x160AF,0x8F6E2,0xC3DC4,0xE5857,0x72C2B,0x39615,0x98DBF,0xC806A,0xE0680,0x70340,0x381A0,0x98665,0x4C332,0xA272C];
+const _T2=[0x3C88B810,0x5E445C08,0x2982A580,0x14C152C0,0x4A60A960,0x253054B0,0x52982A58,0x2FEC9EA8,0x1156C4D0,0x08AB6268,0x42F53AB0,0x217A9D58,0x161DC528,0x0DAE6910,0x46D73488,0x25CB11C0,0x52E588E0,0x6972C470,0x34B96238,0x5CFC3A98,0x28DE96C8,0x12CFC0E0,0x4967E070,0x64B3F038,0x74F97398,0x7CDC3248,0x38CE92A0,0x1C674950,0x0E33A4A8,0x01B959D0,0x40DCACE8,0x26CEDDF0];
+const _C1=[0x846B5,0x4235A,0x211AD]; const _C2=[0x1A822E0,0x21A822E0,0x21A822E0];
+function lfsr_recovery64(ks2,ks3){ ks2>>>=0; ks3>>>=0; const out=[];
+  const oks=new Uint8Array(32),eks=new Uint8Array(32),hi=new Uint8Array(32); let low=0,win=0; const table=new Uint32Array(1<<17);
+  for(let i=30;i>=0;i-=2){ oks[i>>1]=bebit(ks2,i); oks[16+(i>>1)]=bebit(ks3,i); }
+  for(let i=31;i>=0;i-=2){ eks[i>>1]=bebit(ks2,i); eks[16+(i>>1)]=bebit(ks3,i); }
+  for(let i=0xfffff;i>=0;--i){ if(c1filter(i)!==oks[0]) continue;
+    const end={v:0}; table[0]=i;
+    for(let j=1; end.v>=0 && j<29; ++j) extend_table_simple(table,end,oks[j]);
+    if(end.v<0) continue;
+    low=0; for(let j=0;j<19;++j) low=((low<<1)|evenparity32(i&_S1[j]))>>>0;
+    for(let j=0;j<32;++j) hi[j]=evenparity32(i&_T1[j]);
+    for(let t=end.v; t>=0; --t){ let ok=true;
+      for(let j=0;j<3;++j){ table[t]=(table[t]<<1)>>>0; table[t]=(table[t]|evenparity32(((i&_C1[j])^(table[t]&_C2[j]))>>>0))>>>0; if(c1filter(table[t])!==oks[29+j]){ ok=false; break; } }
+      if(!ok) continue;
+      for(let j=0;j<19;++j) win=((win<<1)|evenparity32(table[t]&_S2[j]))>>>0;
+      win=(win^low)>>>0;
+      for(let j=0;j<32;++j){ win=(((win<<1)^hi[j]^evenparity32(table[t]&_T2[j]))>>>0); if(c1filter(win)!==eks[j]){ ok=false; break; } }
+      if(!ok) continue;
+      table[t]=((table[t]<<1)|evenparity32(LF_POLY_EVEN&table[t]))>>>0;
+      out.push({ odd:(table[t]^evenparity32(LF_POLY_ODD&win))>>>0, even:win>>>0 }); } }
+  return out; }
+function mfkey64(uid,nt,nr,ar,at){ uid>>>=0; nt>>>=0; nr>>>=0; ar>>>=0; at>>>=0;
+  const ks2=(ar^prng_successor(nt,64))>>>0, ks3=(at^prng_successor(nt,96))>>>0;
+  const list=lfsr_recovery64(ks2,ks3); if(!list.length) return null; const s=list[0];
+  lfsr_rollback_word(s,0,0); lfsr_rollback_word(s,0,0); lfsr_rollback_word(s,nr,1); lfsr_rollback_word(s,(uid^nt)>>>0,0);
+  return crypto1_get_lfsr(s); }
+function authForward(key,uid,nt,nr){ const s=crypto1_init(key); crypto1_word(s,(uid^nt)>>>0,0); crypto1_word(s,nr>>>0,1);
+  const ks2=crypto1_word(s,0,0), ks3=crypto1_word(s,0,0);
+  return { ar:(ks2^prng_successor(nt,64))>>>0, at:(ks3^prng_successor(nt,96))>>>0 }; }
+const keyHex=(bi)=>bi.toString(16).padStart(12,"0").toUpperCase();
+
+/* ------------------------------- trace core ------------------------------- */
+function parseTrace(bytes){ const recs=[]; let i=0;
+  while(i+8<=bytes.length){ const dv=new DataView(bytes.buffer,bytes.byteOffset+i,bytes.length-i);
+    const ts=dv.getUint32(0,true), dur=dv.getUint16(4,true), w=dv.getUint16(6,true);
+    const dataLen=w&0x7fff, isResp=(w>>15)&1; if(dataLen===0||i+8+dataLen>bytes.length) break;
+    const data=bytes.slice(i+8,i+8+dataLen); const parityLen=Math.floor((dataLen-1)/8)+1;
+    i+=8+dataLen+parityLen; recs.push({ts,dur,isResp,data}); }
+  return recs; }
+function annotate14a(rec){ const d=rec.data; if(rec.isResp) return "TAG"; const b0=d[0],b1=d[1];
+  if(b0===0x26) return "REQA"; if(b0===0x52) return "WUPA";
+  if(b0===0x93&&b1===0x20) return "ANTICOLL CL1"; if(b0===0x93&&b1===0x70) return "SELECT CL1";
+  if(b0===0x95&&b1===0x20) return "ANTICOLL CL2"; if(b0===0x95&&b1===0x70) return "SELECT CL2";
+  if(b0===0xE0) return "RATS"; if(b0===0x50) return "HALT";
+  if(b0===0x60) return "AUTH-A blk "+b1; if(b0===0x61) return "AUTH-B blk "+b1;
+  if(b0===0x30) return "READ blk "+b1; if(b0===0xA0) return "WRITE blk "+b1; return "RDR"; }
+const _be4=(d,o)=>((d[o]<<24|d[o+1]<<16|d[o+2]<<8|d[o+3])>>>0);
+function extractAuth(recs){ let uid=null;
+  for(let k=0;k<recs.length;k++){ const r=recs[k]; if(!r.isResp&&r.data[0]===0x93&&r.data[1]===0x20){ const t=recs[k+1]; if(t&&t.isResp&&t.data.length>=4) uid=_be4(t.data,0); } }
+  for(let k=0;k+3<recs.length;k++){ const r=recs[k];
+    if(!r.isResp&&(r.data[0]===0x60||r.data[0]===0x61)){ const ntR=recs[k+1],nrar=recs[k+2],atR=recs[k+3];
+      if(ntR&&ntR.isResp&&ntR.data.length>=4&&nrar&&!nrar.isResp&&nrar.data.length>=8&&atR&&atR.isResp&&atR.data.length>=4)
+        return { uid, nt:_be4(ntR.data,0), nr:_be4(nrar.data,0), ar:_be4(nrar.data,4), at:_be4(atR.data,0), block:r.data[1], keytype:r.data[0]===0x60?"A":"B" }; } }
+  return null; }
+function buildTrace(frames){ const parts=[]; let ts=1000;
+  for(const f of frames){ const dataLen=f.data.length; const parityLen=Math.floor((dataLen-1)/8)+1;
+    const buf=new Uint8Array(8+dataLen+parityLen); const dv=new DataView(buf.buffer);
+    dv.setUint32(0,ts,true); dv.setUint16(4,64,true); dv.setUint16(6,(dataLen&0x7fff)|(f.isResp?0x8000:0),true);
+    buf.set(f.data,8); parts.push(buf); ts+=1000+dataLen*100; }
+  const total=parts.reduce((a,b)=>a+b.length,0); const out=new Uint8Array(total); let o=0; for(const p of parts){ out.set(p,o); o+=p.length; } return out; }
+function buildDemoAuthTrace(keyBig,uid,nt,nr){ const f=authForward(keyBig,uid,nt,nr);
+  const B=(v)=>[(v>>>24)&0xff,(v>>>16)&0xff,(v>>>8)&0xff,v&0xff]; const bcc=B(uid).reduce((a,b)=>a^b,0);
+  return buildTrace([ {isResp:0,data:[0x26]}, {isResp:1,data:[0x04,0x00]}, {isResp:0,data:[0x93,0x20]},
+    {isResp:1,data:[...B(uid),bcc]}, {isResp:0,data:[0x93,0x70,...B(uid),bcc,0x00,0x00]}, {isResp:1,data:[0x08,0xb6,0xdd]},
+    {isResp:0,data:[0x60,0x00,0x00,0x00]}, {isResp:1,data:B(nt)}, {isResp:0,data:[...B(nr),...B(f.ar)]}, {isResp:1,data:B(f.at)} ]); }
+
+/* ------------------------- write / emulate builders ------------------------ */
+const SIM_TYPES=[[1,"MIFARE Classic 1k"],[2,"MIFARE Ultralight"],[3,"MIFARE DESFire"],[4,"ISO14443-4"],[7,"MFU EV1 / NTAG215 (Amiibo)"],[8,"MIFARE Classic 4k"],[10,"MFC 1k (7-byte UID)"]];
+function simFlagsForUid(n){ return n===7?0x0020 : n===10?0x0030 : 0x0010; }
+function buildSimPayload(tagtype,uid){ const p=new Uint8Array(69); const dv=new DataView(p.buffer);
+  p[0]=tagtype&0xff; dv.setUint16(1,simFlagsForUid(uid.length),true); p.set(uid.slice(0,10),3); return p; }
+function buildKeyedWriteData(key6,block16){ const d=new Uint8Array(26); d.set(key6.slice(0,6),0); d.set(block16.slice(0,16),10); return d; }
+const MAGIC_SINGLE_WUPC=0x1E;
+function buildT55Write(blockno,data32,pwd32,usePwd){ const p=new Uint8Array(10); const dv=new DataView(p.buffer);
+  dv.setUint32(0,data32>>>0,true); dv.setUint32(4,(pwd32||0)>>>0,true); p[8]=blockno&0xff; p[9]=usePwd?0x1:0x0; return p; }
+const EM410X_T55_CONFIG=0x00148040;
+function em410xToT55(id40){ const frame=em410xFrame(id40); let b1=0,b2=0;
+  for(let i=0;i<32;i++){ b1=((b1<<1)|frame[i])>>>0; b2=((b2<<1)|frame[32+i])>>>0; } return { config:EM410X_T55_CONFIG>>>0, block1:b1>>>0, block2:b2>>>0 }; }
+
+/* ------------------------- bench: variant + smartcard + standalone ------------------------- */
+const CAP_FIELDS=["via_fpc","via_usb","compiled_with_flash","compiled_with_smartcard","compiled_with_fpc_usart","compiled_with_fpc_usart_dev","compiled_with_fpc_usart_host","compiled_with_lf","compiled_with_hitag","compiled_with_em4x50","compiled_with_em4x70","compiled_with_zx8211","compiled_with_hfsniff","compiled_with_hfplot","compiled_with_iso14443a","compiled_with_iso14443b","compiled_with_iso15693","compiled_with_felica","compiled_with_legicrf","compiled_with_iclass","compiled_with_seos","compiled_with_nfcbarcode","compiled_with_lcd","hw_available_flash","hw_available_smartcard","is_rdv4"];
+function parseCapabilities(b){ if(b.length<13) return { ok:false, reason:"short" };
+  const dv=new DataView(b.buffer,b.byteOffset,b.byteLength);
+  const out={ ok:true, version:b[0], baudrate:dv.getUint32(1,true), bigbuf_size:dv.getUint32(5,true), features:{} };
+  for(let i=0;i<CAP_FIELDS.length;i++){ const byte=9+(i>>3), bit=i&7; out.features[CAP_FIELDS[i]]=((b[byte]>>bit)&1)===1; }
+  out.is_rdv4=out.features.is_rdv4; return out; }
+function buildCapabilities(o){ const b=new Uint8Array(13); const dv=new DataView(b.buffer);
+  b[0]=o.version||7; dv.setUint32(1,o.baudrate||115200,true); dv.setUint32(5,o.bigbuf_size||40960,true);
+  const f=o.features||{}; for(let i=0;i<CAP_FIELDS.length;i++){ if(f[CAP_FIELDS[i]]){ const byte=9+(i>>3),bit=i&7; b[byte]|=(1<<bit); } } return b; }
+function variantLabel(cap){ if(cap.is_rdv4) return "Proxmark3 RDV4"; if(cap.features&&cap.features.compiled_with_flash) return "Proxmark3 (flash)"; return "Proxmark3 (generic / Easy)"; }
+const SC={ CONNECT:1<<0, NO_DISCONNECT:1<<1, RAW:1<<2, SELECT:1<<3, RAW_T0:1<<4, CLEARLOG:1<<5, LOG:1<<6, WAIT:1<<7 };
+function parseAtr(b){ if(!b.length) return { ok:false }; const len=b[0]; return { ok:len>0&&len<=50, atr_len:len, atr:Array.from(b.slice(1,1+len)) }; }
+function buildSmartRaw(flags,apduBytes,waitDelay){ const len=apduBytes.length; const b=new Uint8Array(7+len); const dv=new DataView(b.buffer);
+  b[0]=flags&0xff; dv.setUint32(1,(waitDelay||0)>>>0,true); dv.setUint16(5,len&0xffff,true); b.set(apduBytes,7); return b; }
+function atrInfo(atr){ if(!atr||!atr.length) return {}; const ts=atr[0],t0=atr[1]||0; return { convention: ts===0x3B?"direct":(ts===0x3F?"inverse":"?"), historicalBytes:t0&0x0f }; }
+const STANDALONE_MODES=["HF_14ASNIFF","HF_MFCSIM","HF_ICLASS","HF_LEGICSIM","HF_15693SIM","LF_SAMYRUN","LF_EM4X50","LF_HIDBRUTE","LF_PROXBRUTE","LF_SKELETON"];
+function buildStandalone(modeName){ const b=new Uint8Array(12); b[0]=1; const name=(modeName||"").slice(0,10); b[1]=name.length;
+  for(let i=0;i<name.length;i++) b[2+i]=name.charCodeAt(i)&0xff; return b; }
+function buildTestBenchExport(app,cap,ledger){ return {
+  schema:"greenshoe.testbench.v1", instrument:app.name, fi:app.fi, version:app.version, exported_at:new Date().toISOString(),
+  device: cap&&cap.ok ? { variant:variantLabel(cap), version:cap.version, baudrate:cap.baudrate, bigbuf_size:cap.bigbuf_size, features:cap.features } : null,
+  session: (ledger||[]).map(r=>({ ts:r.ts, dir:r.dir, cmd:r.cmdName||r.cmd||null, note:r.note||null, hex:r.hex||null })) }; }
+
+/* ------------------------------- transports ------------------------------- */
+class DemoTransport{
+  constructor(){ this.kind="demo"; this.onframe=null; this.connected=false; this.parser=new FrameParser(); }
+  async connect(){ this.connected=true; return true; }
+  async disconnect(){ this.connected=false; }
+  _emit(frames){ if(this.onframe) for(const f of frames) this.onframe(f); }
+  _reply(cmd,data,status){
+    const d=data?new Uint8Array(data):new Uint8Array(0);
+    const buf=new Uint8Array(10+d.length+2), dv=new DataView(buf.buffer);
+    dv.setUint32(0,MAGIC_RESP,true); dv.setUint16(4,packLenNg(d.length,true),true);
+    dv.setInt8(6,status||0); dv.setInt8(7,0); dv.setUint16(8,cmd,true);
+    buf.set(d,10); dv.setUint16(10+d.length,POST_RESP,true);
+    this.parser.push(buf); this._emit(this.parser.drain());
+  }
+  _dbg(str){ this._reply(OPS.CMD_DEBUG_PRINT_STRING, new TextEncoder().encode(str)); }
+  _replyMix(cmd,oldargs,data,status){
+    const a=[oldargs&&oldargs[0]||0n,oldargs&&oldargs[1]||0n,oldargs&&oldargs[2]||0n];
+    const d=data?new Uint8Array(data):new Uint8Array(0), total=24+d.length;
+    const buf=new Uint8Array(10+total+2), dv=new DataView(buf.buffer);
+    dv.setUint32(0,MAGIC_RESP,true); dv.setUint16(4,packLenNg(total,false),true);
+    dv.setInt8(6,status||0); dv.setInt8(7,0); dv.setUint16(8,cmd,true);
+    dv.setBigUint64(10,BigInt(a[0]),true); dv.setBigUint64(18,BigInt(a[1]),true); dv.setBigUint64(26,BigInt(a[2]),true);
+    buf.set(d,34); dv.setUint16(10+total,POST_RESP,true);
+    this.parser.push(buf); this._emit(this.parser.drain());
+  }
+  _mfBlock(n){
+    if(n===0) return new Uint8Array([0x04,0x7a,0x2f,0x11,0x62,0x08,0x04,0x00,0x62,0x63,0x64,0x65,0x66,0x67,0x68,0x69]);
+    if(n===3) return new Uint8Array([0xff,0xff,0xff,0xff,0xff,0xff,0xff,0x07,0x80,0x69,0xa0,0xa1,0xa2,0xa3,0xa4,0xa5]);
+    const b=new Uint8Array(16); for(let i=0;i<16;i++) b[i]=(n*16+i)&0xff; return b;
+  }
+  _demoRaw(data){
+    if(data.length && data[0]===0xE0) return new Uint8Array([0x06,0x75,0x77,0x81,0x02,0x80]);
+    if(data.length && data[0]===0x30) return this._mfBlock(data[1]||0);
+    return new Uint8Array([0x04,0x00]);
+  }
+  _demoApdu(apdu){
+    const hx=Array.from(apdu).map(x=>x.toString(16).padStart(2,"0")).join("");
+    const R=(arr)=>new Uint8Array(arr);
+    if(hx.startsWith("9060")){ this._dfStep=1; return R([0x04,0x01,0x01,0x01,0x00,0x18,0x05,0x91,0xAF]); }
+    if(hx.startsWith("90af")){ if(this._dfStep===1){ this._dfStep=2; return R([0x04,0x01,0x01,0x01,0x04,0x18,0x05,0x91,0xAF]); }
+      return R([0x04,0x52,0x8f,0xa2,0x1c,0x2d,0x80,0x11,0x22,0x33,0x44,0x55,0x18,0x24,0x91,0x00]); }
+    if(hx==="00a4040007d276000085010100") return R([0x90,0x00]);
+    if(hx==="00a4000c02e103") return R([0x90,0x00]);
+    if(hx==="00b000000f") return R([0x00,0x0f,0x20,0x00,0x3b,0x00,0x34,0x04,0x06,0xe1,0x04,0x00,0xff,0x00,0x00,0x90,0x00]);
+    if(hx==="00a4000c02e104") return R([0x90,0x00]);
+    if(hx==="00b0000002") return R([0x00,0x11,0x90,0x00]);
+    if(hx.startsWith("00b00002")){ const uri="greenshoegarage.com"; const pay=[0x04].concat(Array.from(uri).map(c=>c.charCodeAt(0)));
+      const rec=[0xD1,0x01,pay.length,0x55].concat(pay); return R(rec.concat([0x90,0x00])); }
+    if(hx.startsWith("00a404000e325041592e5359532e4444463031")){
+      const aid=[0xA0,0x00,0x00,0x00,0x03,0x10,0x10]; const rec=[0x61,0x0b,0x4f,0x07].concat(aid,[0x87,0x01,0x01]);
+      const a5=[0xa5,rec.length].concat(rec); const df=[0x84,0x0e,0x32,0x50,0x41,0x59,0x2e,0x53,0x59,0x53,0x2e,0x44,0x44,0x46,0x30,0x31];
+      const fci=[0x6f,df.length+a5.length].concat(df,a5); return R(fci.concat([0x90,0x00])); }
+    return R([0x6a,0x82]);
+  }
+  async send(bytes){
+    // decode our own outgoing command to decide what to answer
+    const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+    const {length,ng}=unpackLenNg(dv.getUint16(4,true));
+    const cmd=dv.getUint16(6,true);
+    const payload=bytes.slice(8,8+length);
+    await new Promise(r=>setTimeout(r,40));
+    if(cmd===OPS.CMD_PING){ this._reply(OPS.CMD_PING,payload); return; }
+    if(cmd===OPS.CMD_VERSION){
+      const s="[ Proxmark3 RFID instrument ]\n  bootrom: /-suspect 2024-01-01\n  os: DIVINER-DEMO 4.18994 2024-06-01\n  Fixed BigBuf 40000\n  HW: RDV4 (demo)";
+      this._reply(OPS.CMD_VERSION, new TextEncoder().encode(s)); return;
+    }
+    if(cmd===OPS.CMD_CAPABILITIES){
+      const b=buildCapabilities({ version:7, baudrate:115200, bigbuf_size:40960, features:{
+        via_usb:true, compiled_with_flash:true, compiled_with_smartcard:true, compiled_with_fpc_usart:true,
+        compiled_with_lf:true, compiled_with_hitag:true, compiled_with_em4x50:true,
+        compiled_with_hfsniff:true, compiled_with_iso14443a:true, compiled_with_iso14443b:true, compiled_with_iso15693:true,
+        compiled_with_felica:true, compiled_with_legicrf:true, compiled_with_iclass:true, compiled_with_seos:true,
+        hw_available_flash:true, hw_available_smartcard:true, is_rdv4:true } });
+      this._reply(OPS.CMD_CAPABILITIES,b); return;
+    }
+    if(cmd===OPS.CMD_SMART_ATR){
+      const atr=new Uint8Array([0x0a, 0x3B,0x65,0x00,0x00,0x9c,0x11,0x01,0x01,0x03,0x00]);
+      this._reply(OPS.CMD_SMART_ATR,atr,0); return;
+    }
+    if(cmd===OPS.CMD_SMART_RAW){
+      const len=payload.length>=7 ? (payload[5]|(payload[6]<<8)) : 0;
+      const apdu=payload.slice(7,7+len); const r=this._demoApdu(apdu);
+      this._reply(OPS.CMD_SMART_RAW,r,0); return;
+    }
+    if(cmd===OPS.CMD_STATUS){ this._dbg("Memory"); this._dbg("  BIGBUF_SIZE.........40000"); this._dbg("Tracelog"); this._reply(OPS.CMD_ACK,null); return; }
+    if(cmd===OPS.CMD_MEASURE_ANTENNA_TUNING){
+      const b=new Uint8Array(28+256), dv2=new DataView(b.buffer);
+      dv2.setUint32(0,26100,true);  // v_lf134 -> 26.1 V
+      dv2.setUint32(4,28900,true);  // v_lf125 -> 28.9 V
+      dv2.setUint32(8,0,true);
+      dv2.setUint32(12,17600,true); // v_hf -> 17.6 V
+      dv2.setUint32(16,31200,true); // peak_v -> 31.2 V
+      dv2.setUint32(20,95,true);    // peak_f divisor 95 -> 125 kHz
+      dv2.setInt32(24,95,true);
+      this._reply(OPS.CMD_MEASURE_ANTENNA_TUNING,b); return;
+    }
+    if(cmd===OPS.CMD_HF_ISO14443A_READER){
+      // MIX payload: [oldarg0=flags(8)][oldarg1=arg1(8)][oldarg2(8)][data...]
+      const dvm=new DataView(payload.buffer,payload.byteOffset,payload.byteLength);
+      const flags = payload.length>=8 ? Number(dvm.getBigUint64(0,true)&0xffffffffn) : ISO14A.CONNECT;
+      const arg1  = payload.length>=16 ? Number(dvm.getBigUint64(8,true)&0xffffffffn) : 0;
+      const apdu  = payload.length>=24 ? payload.slice(24,24+arg1) : new Uint8Array(0);
+      if(flags & ISO14A.APDU){ const r=this._demoApdu(apdu); this._replyMix(OPS.CMD_ACK,[BigInt(r.length),0n,0n],r); return; }
+      if(flags & ISO14A.RAW){ const r=this._demoRaw(apdu); this._replyMix(OPS.CMD_ACK,[BigInt(r.length),0n,0n],r); return; }
+      // CONNECT: demo card 4-byte UID, ATQA 0004, SAK 08 (MIFARE Classic 1K)
+      const b=new Uint8Array(15); b.set([0x04,0x7a,0x2f,0x11],0); b[10]=4; b[11]=0x04; b[12]=0x00; b[13]=0x08; b[14]=0;
+      this._reply(OPS.CMD_ACK,b,1); return;
+    }
+    if(cmd===OPS.CMD_HF_MIFARE_READBL){
+      const blockno=payload[0], ok=(blockno<4); // demo: sector 0 readable
+      if(ok) this._reply(OPS.CMD_HF_MIFARE_READBL, this._mfBlock(blockno), 0);
+      else this._reply(OPS.CMD_HF_MIFARE_READBL, new Uint8Array(0), -1);
+      return;
+    }
+    if(cmd===OPS.CMD_HF_MIFARE_READSC){
+      const dvm=new DataView(payload.buffer,payload.byteOffset,payload.byteLength);
+      const sector=payload.length>=8?Number(dvm.getBigUint64(0,true)&0xffffffffn):0;
+      if(sector===0){ const b=new Uint8Array(64); for(let i=0;i<4;i++) b.set(this._mfBlock(i),i*16); this._replyMix(OPS.CMD_HF_MIFARE_READSC,[1n,0n,0n],b); }
+      else this._replyMix(OPS.CMD_HF_MIFARE_READSC,[0n,0n,0n],new Uint8Array(0));
+      return;
+    }
+    if(cmd===OPS.CMD_HF_ISO14443A_SNIFF){
+      // demo: a full MIFARE auth for a known key so MFKey64 recovers it end to end
+      this._lfBuf=buildDemoAuthTrace(0xA0B1C2D3E4F5n,0xCAFEBABE,0x1234ABCD,0x89ABCDEF);
+      this._dbg("[demo] sniff armed, tap a card then stop"); return;
+    }
+    if(cmd===OPS.CMD_HF_ISO14443A_SIMULATE){ this._dbg("[demo] emulating tag type "+payload[0]); this._reply(OPS.CMD_HF_ISO14443A_SIMULATE,new Uint8Array(0),0); return; }
+    if(cmd===OPS.CMD_HF_MIFARE_WRITEBL){ this._dbg("[demo] wrote block (keyed)"); this._replyMix(OPS.CMD_HF_MIFARE_WRITEBL,[1n,0n,0n],new Uint8Array(0)); return; }
+    if(cmd===OPS.CMD_HF_MIFARE_CSETBL){ this._dbg("[demo] wrote block (magic Gen1a)"); this._replyMix(OPS.CMD_HF_MIFARE_CSETBL,[1n,0n,0n],new Uint8Array(0)); return; }
+    if(cmd===OPS.CMD_LF_T55XX_WRITEBL){ this._dbg("[demo] wrote T55xx block "+payload[8]); this._reply(OPS.CMD_LF_T55XX_WRITEBL,new Uint8Array(0),0); return; }
+    if(cmd===OPS.CMD_HF_ICLASS_READER){
+      const b=new Uint8Array([0x01, 0x41,0x87,0x66,0x00,0xfb,0xff,0x12,0xe0]); // status + demo CSN
+      this._reply(OPS.CMD_HF_ICLASS_READER,b,0); return;
+    }
+    if(cmd===OPS.CMD_HF_ISO15693_READER){
+      // demo ISO15693 UID (8 bytes, E0 prefix)
+      const b=new Uint8Array([0xe0,0x04,0x01,0x50,0x12,0x34,0x56,0x78]);
+      this._reply(OPS.CMD_ACK,b,1); return;
+    }
+    if(cmd===OPS.CMD_HARDWARE_RESET||cmd===OPS.CMD_QUIT_SESSION||cmd===OPS.CMD_HF_DROPFIELD||cmd===OPS.CMD_STANDALONE){
+      this._dbg("[demo] acknowledged 0x"+cmd.toString(16)); return;
+    }
+    if(cmd===OPS.CMD_LF_ACQ_RAW_ADC){
+      // synthesize an EM410x waveform (demo tag id 1A2B3C4D5E)
+      this._lfBuf=em410xEncodeWave([0x1,0xA,0x2,0xB,0x3,0xC,0x4,0xD,0x5,0xE],16,4,58,14);
+      const b=new Uint8Array(4); new DataView(b.buffer).setUint32(0,this._lfBuf.length*8,true); // reply = bit count
+      this._reply(OPS.CMD_LF_ACQ_RAW_ADC,b); return;
+    }
+    if(cmd===OPS.CMD_DOWNLOAD_BIGBUF){
+      // MIX request: oldarg0=start, oldarg1=bytes
+      const dvm=new DataView(payload.buffer,payload.byteOffset,payload.byteLength);
+      const start=Number(dvm.getBigUint64(0,true)), want=Number(dvm.getBigUint64(8,true));
+      const src=this._lfBuf?new Uint8Array(this._lfBuf.buffer):new Uint8Array(0);
+      const end=Math.min(start+want,src.length); const CH=128;
+      for(let off=start;off<end;off+=CH){ const len=Math.min(CH,end-off);
+        this._replyMix(OPS.CMD_DOWNLOADED_BIGBUF,[BigInt(off),BigInt(len),BigInt(src.length)],src.slice(off,off+len)); }
+      this._reply(OPS.CMD_ACK,null); return;
+    }
+    if(cmd===OPS.CMD_LF_EM410X_WATCH){ this._dbg("EM410x - EM TAG ID: 1A2B3C4D5E"); return; }
+    if(cmd===OPS.CMD_LF_HID_WATCH){ this._dbg("HID Prox TAG ID: 2006f8f7ac (45, 31644)"); return; }
+    if(cmd===OPS.CMD_LF_IO_WATCH){ this._dbg("ioProx XSF(01)01:31644 (fc 1)"); return; }
+    if(cmd===OPS.CMD_LF_AWID_WATCH){ this._dbg("AWID 26 - facility 1 card 31644"); return; }
+    if(cmd===OPS.CMD_BREAK_LOOP){ this._dbg("[demo] loop stopped"); return; }
+    if(cmd===OPS.CMD_LF_T55XX_RESET_READ){ this._dbg("[demo] T55xx reset read"); return; }
+    if(cmd===OPS.CMD_LF_T55XX_READBL){ this._dbg("[demo] T55xx block read (device returns raw samples)"); return; }
+    if(cmd===OPS.CMD_LF_EM4X50_INFO){ this._dbg("EM4x50 serial 12345678  device id 04"); this._reply(OPS.CMD_ACK,null,1); return; }
+    // unknown: echo a NACK so the console still shows a response
+    this._reply(OPS.CMD_NACK,new Uint8Array([cmd&0xff,(cmd>>8)&0xff]),-1);
+  }
+}
+class SerialTransport{
+  constructor(){ this.kind="serial"; this.onframe=null; this.connected=false; this.port=null; this.reader=null;
+    this.writer=null; this.parser=new FrameParser(); this._loop=null; }
+  async connect(){
+    if(!("serial" in navigator)) throw new Error("Web Serial is not available. Use a Chromium browser (Chrome, Edge) over https or from a local file.");
+    this.port=await navigator.serial.requestPort();
+    await this.port.open({baudRate:115200}); // CDC ignores baud, set anyway
+    this.writer=this.port.writable.getWriter();
+    this.reader=this.port.readable.getReader();
+    this.connected=true;
+    this._loop=this._read();
+    return true;
+  }
+  async _read(){
+    try{
+      for(;;){
+        const {value,done}=await this.reader.read();
+        if(done) break;
+        if(value&&value.length){ this.parser.push(value); const frames=this.parser.drain(); if(this.onframe) for(const f of frames) this.onframe(f); }
+      }
+    }catch(e){ /* closed */ }
+  }
+  async send(bytes){ if(!this.writer) throw new Error("Not connected"); await this.writer.write(bytes); }
+  async disconnect(){
+    this.connected=false;
+    try{ if(this.reader){ await this.reader.cancel(); this.reader.releaseLock(); } }catch(e){}
+    try{ if(this.writer){ this.writer.releaseLock(); } }catch(e){}
+    try{ if(this.port){ await this.port.close(); } }catch(e){}
+    this.port=null; this.reader=null; this.writer=null;
+  }
+}
+
+/* ------------------------------- app state -------------------------------- */
+const State={
+  transport:new DemoTransport(),
+  mode:"demo",
+  debug:false,
+  ledger:[],           // {ts,dir,cmd,cmdName,hex,note}
+  lastTune:null,
+  rxWaiters:[],        // {match(frame)->bool, resolve, frames:[], timer}
+  bootFrames:[]
+};
+
+function nowTs(){ const d=new Date(); return d.toLocaleTimeString([], {hour12:false})+"."+String(d.getMilliseconds()).padStart(3,"0"); }
+function logLedger(dir,cmd,hex,note){
+  const rec={ts:nowTs(),dir,cmd:cmd==null?null:("0x"+cmd.toString(16).padStart(4,"0")),cmdName:cmd==null?null:(OP_NAME[cmd]||null),hex:hex||null,note:note||null};
+  State.ledger.push(rec);
+  if(State.ledger.length>2000) State.ledger.shift();
+  if(current==="ledger") renderLedger();
+  pushFeed(dir,rec);
+  return rec;
+}
+const feedTargets=[];
+function pushFeed(dir,rec){
+  feedTargets.forEach(fn=>fn(dir,rec));
+}
+
+function attachTransport(t){
+  State.transport=t;
+  t.onframe=(frame)=>onFrame(frame);
+}
+function onFrame(frame){
+  const name=OP_NAME[frame.cmd]||("0x"+frame.cmd.toString(16).padStart(4,"0"));
+  let note="status="+frame.status+" reason="+frame.reason+(frame.crcOk?"":" [CRC?]");
+  if(frame.cmd===OPS.CMD_DEBUG_PRINT_STRING){ note="\""+extractAscii(frame.data,1).join(" ")+"\""; }
+  logLedger("rx",frame.cmd,State.debug?toHex(frame.data):null,note);
+  // notify waiters
+  for(let i=State.rxWaiters.length-1;i>=0;i--){
+    const w=State.rxWaiters[i];
+    if(w.match(frame)){ w.frames.push(frame); if(w.collect){ /* keep collecting */ } else { clearTimeout(w.timer); State.rxWaiters.splice(i,1); w.resolve(frame); } }
+  }
+  if(frame.cmd===OPS.CMD_MEASURE_ANTENNA_TUNING){ const t=parseTune(frame.data); if(t){ State.lastTune=t; if(current==="tune"||current==="helm") drawTune(); } }
+}
+async function sendFrame(bytes,cmd,note){
+  logLedger("tx",cmd,State.debug?toHex(bytes):null,note||null);
+  await State.transport.send(bytes);
+}
+function waitFor(matchFn,timeoutMs,collect){
+  return new Promise((resolve)=>{
+    const w={match:matchFn,resolve,frames:[],collect:!!collect};
+    w.timer=setTimeout(()=>{ const i=State.rxWaiters.indexOf(w); if(i>=0) State.rxWaiters.splice(i,1); resolve(collect? w.frames : null); },timeoutMs||800);
+    State.rxWaiters.push(w);
+  });
+}
+// collect all frames for a window (used by scan, which is resilient to reply shape)
+function collectFor(ms){
+  return new Promise((resolve)=>{
+    const w={match:()=>true,resolve,frames:[],collect:true};
+    w.timer=setTimeout(()=>{ const i=State.rxWaiters.indexOf(w); if(i>=0) State.rxWaiters.splice(i,1); resolve(w.frames); },ms);
+    State.rxWaiters.push(w);
+  });
+}
+
+/* ------------------------------ DOM helpers ------------------------------- */
+function el(tag,attrs,kids){
+  const n=document.createElement(tag);
+  if(attrs) for(const k in attrs){
+    const v=attrs[k];
+    if(k==="class") n.className=v;
+    else if(k==="text") n.textContent=v;
+    else if(k.slice(0,2)==="on" && typeof v==="function") n.addEventListener(k.slice(2),v);
+    else if(v!==null&&v!==undefined) n.setAttribute(k,v);
+  }
+  if(kids) (Array.isArray(kids)?kids:[kids]).forEach(c=>{ if(c==null) return; n.appendChild(typeof c==="string"?document.createTextNode(c):c); });
+  return n;
+}
+function clear(n){ while(n.firstChild) n.removeChild(n.firstChild); }
+let toastTimer=null;
+function toast(msg,isErr){
+  const t=document.getElementById("toast"); t.textContent=msg; t.className="toast"+(isErr?" err":""); t.classList.remove("hidden");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.add("hidden"),2600);
+}
+
+/* ------------------------------- signature -------------------------------- */
+// THE TUNE: twin-needle antenna resonance gauge (LF + HF peak voltage)
+function gaugeSVG(){
+  const ns="http://www.w3.org/2000/svg";
+  const svg=document.createElementNS(ns,"svg");
+  svg.setAttribute("viewBox","0 0 300 180"); svg.setAttribute("width","300"); svg.setAttribute("height","180");
+  svg.setAttribute("role","img"); svg.setAttribute("aria-label","Antenna resonance gauge");
+  const mk=(t,a)=>{ const e=document.createElementNS(ns,t); for(const k in a) e.setAttribute(k,a[k]); return e; };
+  // dial arc
+  const cx=150, cy=160, r=120;
+  const arc=(a0,a1,rr,col,w)=>{ const p=(a)=>{ const rad=(180-a)*Math.PI/180; return [cx+rr*Math.cos(rad),cy-rr*Math.sin(rad)]; };
+    const [x0,y0]=p(a0),[x1,y1]=p(a1); const large=(a1-a0)>180?1:0;
+    return mk("path",{d:`M ${x0} ${y0} A ${rr} ${rr} 0 ${large} 1 ${x1} ${y1}`,fill:"none",stroke:col,"stroke-width":w}); };
+  svg.appendChild(arc(0,180,r,"var(--line2)",2));
+  // ticks
+  for(let a=0;a<=180;a+=18){ const rad=(180-a)*Math.PI/180; const inr=(a%36===0)?r-12:r-7;
+    svg.appendChild(mk("line",{x1:cx+inr*Math.cos(rad),y1:cy-inr*Math.sin(rad),x2:cx+r*Math.cos(rad),y2:cy-r*Math.sin(rad),stroke:"var(--muted)","stroke-width":a%36===0?2:1})); }
+  // scale caption
+  const capL=mk("text",{x:30,y:172,fill:"var(--muted)","font-size":9,"font-family":"var(--mono)"}); capL.textContent="0 V";
+  const capR=mk("text",{x:250,y:172,fill:"var(--muted)","font-size":9,"font-family":"var(--mono)"}); capR.textContent="40 V";
+  svg.appendChild(capL); svg.appendChild(capR);
+  // needles
+  const mkNeedle=(col,id)=>{ const l=mk("line",{x1:cx,y1:cy,x2:cx,y2:cy-r+16,stroke:col,"stroke-width":3,"stroke-linecap":"round"}); l.setAttribute("id",id); return l; };
+  const lfN=mkNeedle("var(--accent)","needle-lf");
+  const hfN=mkNeedle("var(--phos)","needle-hf");
+  svg.appendChild(lfN); svg.appendChild(hfN);
+  svg.appendChild(mk("circle",{cx,cy,r:6,fill:"var(--ink)"}));
+  // legend keys
+  const lg=mk("g",{}); 
+  const k1=mk("rect",{x:96,y:24,width:10,height:4,fill:"var(--accent)"}); const t1=mk("text",{x:110,y:29,fill:"var(--muted)","font-size":10,"font-family":"var(--mono)"}); t1.textContent="LF peak";
+  const k2=mk("rect",{x:170,y:24,width:10,height:4,fill:"var(--phos)"}); const t2=mk("text",{x:184,y:29,fill:"var(--muted)","font-size":10,"font-family":"var(--mono)"}); t2.textContent="HF";
+  lg.appendChild(k1); lg.appendChild(t1); lg.appendChild(k2); lg.appendChild(t2); svg.appendChild(lg);
+  return svg;
+}
+function setNeedle(svg,id,volts){
+  const n=svg.querySelector("#"+id); if(!n) return;
+  const cx=150,cy=160,r=120; const v=volts==null?0:Math.max(0,Math.min(40,volts));
+  const a=(v/40)*180; const rad=(180-a)*Math.PI/180;
+  n.setAttribute("x2",cx+(r-16)*Math.cos(rad)); n.setAttribute("y2",cy-(r-16)*Math.sin(rad));
+  n.setAttribute("opacity",volts==null?0.25:1);
+}
+let tuneSvgRefs=[];
+function drawTune(){
+  const t=State.lastTune;
+  tuneSvgRefs.forEach(svg=>{ setNeedle(svg,"needle-lf", t? (t.peakV!=null?t.peakV:t.lf125):null); setNeedle(svg,"needle-hf", t? t.hf : null); });
+  document.querySelectorAll("[data-tune]").forEach(node=>{
+    const key=node.getAttribute("data-tune");
+    let val=null, unit="V";
+    if(t){ if(key==="lf125") val=t.lf125; else if(key==="hf") val=t.hf; else if(key==="peakV") val=t.peakV; else if(key==="peakF"){ val=t.peakF; unit="kHz"; } }
+    const valEl=node.querySelector(".val");
+    clear(valEl);
+    if(val==null){ node.classList.add("dim"); valEl.appendChild(document.createTextNode("--")); }
+    else { node.classList.remove("dim"); valEl.appendChild(document.createTextNode(val.toFixed(unit==="kHz"?1:2))); valEl.appendChild(el("small",{},[" "+unit])); }
+  });
+}
+
+/* -------------------------------- stations -------------------------------- */
+const STATIONS=[
+  ["helm","Helm"],["tune","Tune"],["scan","Scan HF"],["xchg","Exchange"],["capture","Capture"],["forge","Forge"],["bench","Bench"],["lf","LF"],["console","Console"],["reference","Reference"],["ledger","Ledger"],["about","About"]
+];
+let current="helm";
+
+function buildTabs(){
+  const nav=document.getElementById("tabs"); clear(nav);
+  STATIONS.forEach(([id,label])=>{
+    const b=el("button",{role:"tab","aria-selected":String(id===current),onclick:()=>go(id)},[label]);
+    b.id="tab-"+id; nav.appendChild(b);
+  });
+}
+function go(id){ current=id; buildTabs(); render(); window.scrollTo({top:0,behavior:"instant"in window?"instant":"auto"}); }
+
+function render(){
+  const main=document.getElementById("main"); clear(main); tuneSvgRefs=[]; feedTargets.length=0;
+  ({helm:renderHelm,tune:renderTune,scan:renderScan,xchg:renderXchg,capture:renderCapture,forge:renderForge,bench:renderBench,lf:renderLF,console:renderConsole,reference:renderReference,ledger:renderLedger,about:renderAbout}[current]||renderHelm)(main);
+}
+
+/* --------- HELM: connection + device identity --------- */
+function connBadge(){
+  const dot=document.getElementById("connDot"), txt=document.getElementById("connText");
+  if(State.mode==="serial"&&State.transport.connected){ dot.className="dot live"; txt.textContent="Proxmark3 connected"; }
+  else if(State.mode==="demo"){ dot.className="dot demo"; txt.textContent="Demo mode"; }
+  else { dot.className="dot off"; txt.textContent="Disconnected"; }
+}
+async function connectSerial(){
+  const t=new SerialTransport();
+  try{
+    attachTransport(t); await t.connect(); State.mode="serial";
+    toast("Connected over Web Serial"); logLedger("sys",null,null,"serial port opened");
+    connBadge(); render();
+    // greet the device
+    await pingDevice(); await getVersion(); await getCapabilities();
+  }catch(e){
+    State.mode="demo"; attachTransport(new DemoTransport()); await State.transport.connect();
+    connBadge(); render(); toast(e.message||"Connection failed",true);
+  }
+}
+async function disconnectSerial(){
+  try{ await State.transport.disconnect(); }catch(e){}
+  attachTransport(new DemoTransport()); await State.transport.connect();
+  State.mode="demo"; logLedger("sys",null,null,"returned to demo mode"); connBadge(); render(); toast("Disconnected");
+}
+async function pingDevice(){
+  const payload=new TextEncoder().encode("DIVINER");
+  const p=waitFor(f=>f.cmd===OPS.CMD_PING,900);
+  await sendFrame(encodeCommandNG(OPS.CMD_PING,payload),OPS.CMD_PING,"ping");
+  const f=await p;
+  return f? extractAscii(f.data,1).join("") : null;
+}
+let deviceInfo={version:[],caps:null};
+async function getVersion(){
+  const p=waitFor(f=>f.cmd===OPS.CMD_VERSION,1200,true);
+  await sendFrame(encodeCommandNG(OPS.CMD_VERSION,null),OPS.CMD_VERSION,"version");
+  const frames=await p; const lines=[];
+  (frames||[]).forEach(f=>extractAscii(f.data,3).forEach(s=>lines.push(s)));
+  deviceInfo.version=lines; if(current==="helm") render(); return lines;
+}
+async function getCapabilities(){
+  const p=waitFor(f=>f.cmd===OPS.CMD_CAPABILITIES,1000);
+  await sendFrame(encodeCommandNG(OPS.CMD_CAPABILITIES,null),OPS.CMD_CAPABILITIES,"capabilities");
+  const f=await p; if(f){ deviceInfo.caps=parseCaps(f.data); if(current==="helm") render(); }
+  return deviceInfo.caps;
+}
+function parseCaps(d){
+  if(d.length<9) return null;
+  const dv=new DataView(d.buffer,d.byteOffset,d.byteLength);
+  return { version:d[0], baudrate:dv.getUint32(1,true), bigbuf:dv.getUint32(5,true), rawFlags:Array.from(d.slice(9)) };
+}
+async function measureTune(){
+  const p=waitFor(f=>f.cmd===OPS.CMD_MEASURE_ANTENNA_TUNING,2500);
+  await sendFrame(encodeCommandNG(OPS.CMD_MEASURE_ANTENNA_TUNING,null),OPS.CMD_MEASURE_ANTENNA_TUNING,"measure antenna tuning");
+  const f=await p;
+  if(f){ const t=parseTune(f.data); if(t){ State.lastTune=t; drawTune(); toast("Antenna measured"); return t; } }
+  toast("No tuning reply",true); return null;
+}
+
+function renderHelm(main){
+  const svg=gaugeSVG(); tuneSvgRefs.push(svg);
+  const left=el("div",{class:"panel"},[
+    el("div",{class:"eyebrow"},["Station 01"]),
+    el("h2",{class:"sect-title"},["Helm"]),
+    el("div",{class:"help"},["Open a Proxmark3 over Web Serial, or stay in demo mode. Demo answers every station through the same wire parser, so nothing here needs hardware."]),
+    el("div",{class:"row"},[
+      State.mode==="serial"&&State.transport.connected
+        ? el("button",{class:"btn warn",onclick:disconnectSerial},["Disconnect"])
+        : el("button",{class:"btn",onclick:connectSerial},["Connect Proxmark3"]),
+      el("button",{class:"btn ghost",onclick:async()=>{ const r=await pingDevice(); toast(r?("Ping: "+r):"No ping reply",!r); }},["Ping"]),
+      el("button",{class:"btn ghost",onclick:async()=>{ await getVersion(); await getCapabilities(); toast("Queried device"); }},["Identify"]),
+      el("button",{class:"btn ghost",onclick:async()=>{ await sendFrame(encodeCommandNG(OPS.CMD_HARDWARE_RESET,null),OPS.CMD_HARDWARE_RESET,"hardware reset"); toast("Reset sent (device reboots)"); }},["Reset"])
+    ]),
+    el("div",{class:"note",style:"margin-top:14px"},[
+      "Web Serial is a Chromium feature (Chrome, Edge). It works from a local file and needs a click to pick the port. Firefox and Safari do not expose it, so those fall back to demo mode."
+    ])
+  ]);
+
+  const verBox=el("div",{class:"panel2",style:"background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:14px"},[
+    el("div",{class:"legend",style:"margin-bottom:6px"},["DEVICE REPORT"]),
+    deviceInfo.version.length
+      ? el("div",{class:"mono small"}, deviceInfo.version.map(l=>el("div",{style:"color:var(--ink);margin:2px 0"},[l])))
+      : el("div",{class:"muted small"},["Press Identify to read version and capabilities."])
+  ]);
+  if(deviceInfo.caps){
+    verBox.appendChild(el("div",{class:"kv small",style:"margin-top:10px"},[
+      el("b",{},["caps ver"]), el("span",{},[String(deviceInfo.caps.version)]),
+      el("b",{},["baud"]), el("span",{},[String(deviceInfo.caps.baudrate)]),
+      el("b",{},["bigbuf"]), el("span",{},[String(deviceInfo.caps.bigbuf)+" bytes"])
+    ]));
+  }
+  left.appendChild(verBox);
+
+  const right=el("div",{class:"panel"},[
+    el("div",{class:"eyebrow"},["Signature"]),
+    el("h2",{class:"sect-title"},["The Tune"]),
+    el("div",{class:"help"},["The Proxmark3's own antenna health readout. A well tuned LF coil peaks near 125 kHz; the HF needle dips as a card couples energy out of the field."]),
+    el("div",{class:"tune-wrap"},[ el("div",{class:"gauge"},[svg]),
+      el("div",{class:"readouts"},[ miniReado("LF 125 kHz","lf125"), miniReado("HF 13.56 MHz","hf") ]) ]),
+    el("div",{class:"row",style:"margin-top:14px"},[ el("button",{class:"btn",onclick:measureTune},["Measure antenna"]),
+      el("button",{class:"btn ghost",onclick:()=>go("tune")},["Open Tune station"]) ])
+  ]);
+
+  main.appendChild(el("div",{class:"grid g12"},[left,right]));
+  drawTune();
+}
+function miniReado(lab,key){
+  return el("div",{class:"reado dim","data-tune":key},[ el("div",{class:"lab"},[lab]), el("div",{class:"val"},["--"]) ]);
+}
+
+/* --------- TUNE station --------- */
+function renderTune(main){
+  const svg=gaugeSVG(); tuneSvgRefs.push(svg);
+  const p=el("div",{class:"panel"},[
+    el("div",{class:"eyebrow"},["Station 02 &middot; hw tune"]),
+    el("h2",{class:"sect-title"},["Antenna resonance"]),
+    el("div",{class:"help"},["Reads LF and HF peak voltages straight from the firmware (CMD_MEASURE_ANTENNA_TUNING). Values under 1.0 V are reported by the device as not present and shown as blank."]),
+    el("div",{class:"tune-wrap"},[
+      el("div",{class:"gauge"},[svg]),
+      el("div",{class:"readouts"},[
+        miniReado("LF 125 kHz","lf125"), miniReado("HF 13.56 MHz","hf"),
+        miniReado("LF optimal V","peakV"), miniReado("LF optimal f","peakF")
+      ])
+    ]),
+    el("div",{class:"row",style:"margin-top:16px"},[
+      el("button",{class:"btn",onclick:measureTune},["Measure now"]),
+      el("button",{class:"btn ghost",onclick:async()=>{ for(let i=0;i<6;i++){ await measureTune(); await new Promise(r=>setTimeout(r,500)); } }},["Sweep x6"])
+    ]),
+    el("div",{class:"note warn",style:"margin-top:14px"},["A healthy RDV4 typically shows LF optimal around 24 to 32 V and HF around 12 to 22 V. Low numbers point at a detuned or damaged antenna, not a tag."])
+  ]);
+  main.appendChild(p);
+  drawTune();
+}
+
+/* --------- SCAN station --------- */
+let scanResult=null;
+function renderScan(main){
+  const out=el("div",{id:"scanOut"});
+  renderScanResult(out);
+  main.appendChild(el("div",{class:"panel"},[
+    el("div",{class:"eyebrow"},["Station 03 &middot; read only"]),
+    el("h2",{class:"sect-title"},["Scan a card"]),
+    el("div",{class:"help"},["Presents the reader field and reports what a tag announces: UID, ATQA, SAK, ATS, and a best guess at the card family. This identifies a card; it does not authenticate, read sectors, or clone."]),
+    el("div",{class:"row"},[
+      el("button",{class:"btn",onclick:()=>scan14a()},["Read HF (ISO14443-A)"]),
+      el("button",{class:"btn ghost",onclick:()=>scan15693()},["Inventory (ISO15693)"]),
+      el("button",{class:"btn ghost",onclick:async()=>{ await sendFrame(encodeCommandNG(OPS.CMD_HF_DROPFIELD,null),OPS.CMD_HF_DROPFIELD,"drop field"); toast("Field off"); }},["Drop field"])
+    ]),
+    el("div",{style:"margin-top:16px"},[out])
+  ]));
+}
+function renderScanResult(out){
+  clear(out);
+  if(!scanResult){ out.appendChild(el("div",{class:"muted small"},["No card read yet."])); return; }
+  if(scanResult.kind==="none"){ out.appendChild(el("div",{class:"note warn"},["No card in the field, or the device gave no card frame. Try again with the tag flat on the antenna."])); return; }
+  const c=scanResult.card;
+  const kv=el("div",{class:"kv"},[]);
+  const add=(k,v)=>{ kv.appendChild(el("b",{},[k])); kv.appendChild(el("span",{},[v])); };
+  if(scanResult.kind==="14a"){
+    add("Standard","ISO/IEC 14443-A");
+    add("UID", c.uid.map(x=>x.toString(16).padStart(2,"0")).join(" ").toUpperCase()+"  ("+c.uidlen+" bytes)");
+    add("ATQA", c.atqa.map(x=>x.toString(16).padStart(2,"0")).join(" ").toUpperCase());
+    add("SAK", c.sak.toString(16).padStart(2,"0").toUpperCase());
+    if(c.atsLen>0) add("ATS", c.ats.map(x=>x.toString(16).padStart(2,"0")).join(" ").toUpperCase());
+    add("Type (guess)", cardType(c.sak,c.atqa));
+  } else if(scanResult.kind==="15693"){
+    add("Standard","ISO/IEC 15693 (vicinity)");
+    add("UID", scanResult.uid.map(x=>x.toString(16).padStart(2,"0")).join(" ").toUpperCase());
+  }
+  out.appendChild(el("div",{class:"panel2",style:"background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px"},[kv]));
+  out.appendChild(el("div",{class:"small muted",style:"margin-top:8px"},["Card family is a heuristic from SAK and ATQA. Confirm against your own records for anything that matters."]));
+}
+async function scan14a(){
+  const bytes=encodeCommandMIX(OPS.CMD_HF_ISO14443A_READER,[ISO14A_CONNECT,0,0],null);
+  const frames=collectFor(700);
+  await sendFrame(bytes,OPS.CMD_HF_ISO14443A_READER,"14a reader connect");
+  const got=await frames;
+  // resilient: try to parse a card-select from any frame carrying >=15 bytes
+  let card=null;
+  for(const f of got){ if(f.cmd===OPS.CMD_DEBUG_PRINT_STRING) continue; const c=parseCardSelect(f.data); if(c&&c.uidlen>0&&c.uidlen<=10){ card=c; break; } }
+  scanResult = card? {kind:"14a",card} : {kind:"none"};
+  renderScanResult(document.getElementById("scanOut"));
+  toast(card?("Card: "+cardType(card.sak,card.atqa)):"No 14a card",!card);
+}
+async function scan15693(){
+  const bytes=encodeCommandMIX(OPS.CMD_HF_ISO15693_READER,[1,0,0],null);
+  const frames=collectFor(700);
+  await sendFrame(bytes,OPS.CMD_HF_ISO15693_READER,"iso15693 inventory");
+  const got=await frames;
+  let uid=null;
+  for(const f of got){ if(f.cmd===OPS.CMD_DEBUG_PRINT_STRING) continue; if(f.data.length>=8&&f.data[0]===0xe0){ uid=Array.from(f.data.slice(0,8)); break; } }
+  scanResult = uid? {kind:"15693",uid} : {kind:"none"};
+  renderScanResult(document.getElementById("scanOut"));
+  toast(uid?"ISO15693 tag found":"No ISO15693 tag",!uid);
+}
+
+/* --------- XCHG: HF transceive + APDU + MIFARE + iCLASS --------- */
+let xRaw=null, xApdu=null, xMf=null, xIclass=null;
+// select the 14a card, keeping the field on; returns the card-select frame or null
+async function hf14aConnect(){
+  const p=collectFor(500);
+  await sendFrame(encodeCommandMIX(OPS.CMD_HF_ISO14443A_READER,[ISO14A.CONNECT|ISO14A.NO_DISCONNECT,0,0],null),OPS.CMD_HF_ISO14443A_READER,"14a connect (keep field)");
+  const frames=await p;
+  for(const f of frames){ if(f.cmd===OPS.CMD_DEBUG_PRINT_STRING) continue; const c=parseCardSelect(f.data); if(c&&c.uidlen>0) return c; }
+  return null;
+}
+async function hf14aDropField(){ await sendFrame(encodeCommandNG(OPS.CMD_HF_DROPFIELD,null),OPS.CMD_HF_DROPFIELD,"drop field"); }
+// one raw 14a exchange (assumes field/select already done)
+async function hf14aRaw(dataBytes, appendCrc){
+  const flags=ISO14A.RAW | ISO14A.NO_DISCONNECT | (appendCrc?ISO14A.APPEND_CRC:0);
+  const p=collectFor(600);
+  await sendFrame(encodeCommandMIX(OPS.CMD_HF_ISO14443A_READER,[flags,dataBytes.length,0],dataBytes),OPS.CMD_HF_ISO14443A_READER,"14a raw "+toHex(dataBytes));
+  const frames=await p;
+  for(const f of frames){ if(f.cmd===OPS.CMD_ACK){ return decodeMix(f).data; } }
+  return null;
+}
+// one APDU exchange (assumes field/select already done)
+async function hf14aApdu(apduBytes){
+  const p=collectFor(700);
+  await sendFrame(encodeCommandMIX(OPS.CMD_HF_ISO14443A_READER,[ISO14A.APDU|ISO14A.NO_DISCONNECT,apduBytes.length,0],apduBytes),OPS.CMD_HF_ISO14443A_READER,"apdu "+toHex(apduBytes));
+  const frames=await p;
+  for(const f of frames){ if(f.cmd===OPS.CMD_ACK){ return decodeMix(f).data; } }
+  return null;
+}
+async function runRaw(hexStr, doSelect, appendCrc){
+  const data=hexToBytes(hexStr); if(!data.length){ toast("Enter hex bytes",true); return; }
+  if(doSelect){ const c=await hf14aConnect(); if(!c){ xRaw={err:"No card selected."}; renderXchgOut(); return; } }
+  const resp=await hf14aRaw(data, appendCrc);
+  await hf14aDropField();
+  xRaw = resp? { req:toHex(data), resp:toHex(resp) } : { err:"No response." };
+  renderXchgOut(); toast(resp?"Raw exchange done":"No response",!resp);
+}
+const APDU_CHAINS={
+  desfire:{ label:"DESFire GetVersion", steps:[ {cla:0x90,ins:0x60,p1:0,p2:0,le:0x00}, {cla:0x90,ins:0xAF,p1:0,p2:0,le:0x00}, {cla:0x90,ins:0xAF,p1:0,p2:0,le:0x00} ] },
+  ndef:{ label:"NDEF Type-4 read", steps:[
+    {cla:0x00,ins:0xA4,p1:0x04,p2:0x00,data:[0xD2,0x76,0x00,0x00,0x85,0x01,0x01],le:0x00},
+    {cla:0x00,ins:0xA4,p1:0x00,p2:0x0C,data:[0xE1,0x03]},
+    {cla:0x00,ins:0xB0,p1:0x00,p2:0x00,le:0x0F},
+    {cla:0x00,ins:0xA4,p1:0x00,p2:0x0C,data:[0xE1,0x04]},
+    {cla:0x00,ins:0xB0,p1:0x00,p2:0x00,le:0x02},
+    {cla:0x00,ins:0xB0,p1:0x00,p2:0x02,le:0x30} ] },
+  ppse:{ label:"EMV PPSE (SELECT 2PAY.SYS.DDF01)", steps:[
+    {cla:0x00,ins:0xA4,p1:0x04,p2:0x00,data:Array.from("2PAY.SYS.DDF01").map(c=>c.charCodeAt(0)),le:0x00} ] }
+};
+async function runApduChain(name){
+  const chain=APDU_CHAINS[name]; if(!chain) return;
+  const c=await hf14aConnect(); if(!c){ xApdu={name,err:"No card selected."}; renderXchgOut(); return; }
+  const rows=[]; const dfFrames=[];
+  for(const st of chain.steps){
+    const apdu=apduBuild(st); const resp=await hf14aApdu(apdu);
+    if(!resp){ rows.push({apdu:toHex(apdu),err:"no response"}); continue; }
+    const pr=parseApduResp(resp);
+    rows.push({apdu:toHex(apdu), respHex:toHex(resp), sw:pr.swHex, meaning:pr.meaning, ok:pr.ok});
+    if(name==="desfire") dfFrames.push(pr.data);
+  }
+  await hf14aDropField();
+  let decoded=null;
+  if(name==="desfire" && dfFrames.length>=3) decoded={kind:"desfire", v:parseDesfireVersion(dfFrames[0],dfFrames[1],dfFrames[2])};
+  else if(name==="ppse" && rows.length){ const last=rows[rows.length-1]; if(last.respHex){ const fci=parseApduResp(hexToBytes(last.respHex)).data; decoded={kind:"ppse", aids:parsePPSE(fci).aids}; } }
+  else if(name==="ndef" && rows.length){ const last=rows[rows.length-1]; if(last.respHex){ const body=parseApduResp(hexToBytes(last.respHex)).data; decoded={kind:"ndef", records:parseNdefMessage(body)}; } }
+  xApdu={name,label:chain.label,rows,decoded}; renderXchgOut();
+  toast("APDU chain done");
+}
+async function runMfBlock(block, keytype, keyHex){
+  const key=hexToBytes(keyHex); if(key.length!==6){ toast("Key must be 6 bytes (12 hex)",true); return; }
+  const req=mfReadblockReq(block,keytype,key);
+  const p=waitFor(f=>f.cmd===OPS.CMD_HF_MIFARE_READBL,1500);
+  await sendFrame(encodeCommandNG(OPS.CMD_HF_MIFARE_READBL,req),OPS.CMD_HF_MIFARE_READBL,"mf readbl b"+block+" key"+(keytype?"B":"A"));
+  const f=await p;
+  if(f && f.status===0 && f.data.length>=16){ xMf={block, hex:toHex(f.data.slice(0,16)), trailer: mfIsTrailer(block)? mfParseTrailer(f.data):null }; }
+  else xMf={block, err:"Read failed (wrong key or no card). status="+(f?f.status:"timeout")};
+  renderXchgOut(); toast(xMf.err?xMf.err:"Block "+block+" read",!!xMf.err);
+}
+async function runIclass(){
+  const payload=new Uint8Array([ICLASS_READER.INIT|ICLASS_READER.CLEARTRACE|ICLASS_READER.AIA, 0]);
+  const p=waitFor(f=>f.cmd===OPS.CMD_HF_ICLASS_READER,2000);
+  await sendFrame(encodeCommandNG(OPS.CMD_HF_ICLASS_READER,payload),OPS.CMD_HF_ICLASS_READER,"iclass reader");
+  const f=await p;
+  xIclass = f? parseIclassResp(f.data) : {ok:false,reason:"timeout"};
+  renderXchgOut(); toast(xIclass.ok?("iCLASS CSN "+xIclass.csn):"No iCLASS card",!xIclass.ok);
+}
+function kvBox(pairs){ const kv=el("div",{class:"kv"},[]); pairs.forEach(([k,v])=>{ kv.appendChild(el("b",{},[k])); kv.appendChild(el("span",{class:"mono"},[String(v)])); });
+  return el("div",{class:"panel2",style:"background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:8px"},[kv]); }
+function renderXchgOut(){
+  const box=document.getElementById("xchgOut"); if(!box) return; clear(box);
+  if(xRaw){ if(xRaw.err) box.appendChild(el("div",{class:"note warn"},[xRaw.err]));
+    else box.appendChild(kvBox([["sent",xRaw.req],["received",xRaw.resp]])); }
+  if(xApdu){
+    if(xApdu.err){ box.appendChild(el("div",{class:"note warn",style:"margin-top:8px"},[xApdu.label+": "+xApdu.err])); }
+    else {
+      box.appendChild(el("div",{class:"eyebrow",style:"margin-top:10px"},[xApdu.label]));
+      xApdu.rows.forEach((r,i)=>{ box.appendChild(el("div",{class:"panel2",style:"background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:6px"},[
+        el("div",{class:"mono small muted"},["> "+r.apdu]),
+        r.err? el("div",{class:"mono small",style:"color:var(--danger)"},["  "+r.err])
+        : el("div",{class:"mono small"},["< "+(r.respHex||"")+"   ["+r.sw+" "+r.meaning+"]"])
+      ])); });
+      if(xApdu.decoded){ const d=xApdu.decoded;
+        if(d.kind==="desfire") box.appendChild(kvBox([["vendor",d.v.hwVendor||"?"],["hw version",d.v.hwVersion||"?"],["sw version",d.v.swVersion||"?"],["storage",d.v.storage||"?"],["UID",d.v.uid||"?"]]));
+        if(d.kind==="ppse") box.appendChild(kvBox([["AIDs",(d.aids||[]).join(", ")||"none found"]]));
+        if(d.kind==="ndef"){ const rec=(d.records&&d.records[0])||null; box.appendChild(kvBox([["record",rec&&rec.decoded?(rec.decoded.kind+": "+rec.decoded.value):"(raw)"]])); }
+      }
+    }
+  }
+  if(xMf){ if(xMf.err) box.appendChild(el("div",{class:"note warn",style:"margin-top:8px"},[xMf.err]));
+    else { const pairs=[["block "+xMf.block, xMf.hex]]; if(xMf.trailer){ pairs.push(["key A",toHex(new Uint8Array(xMf.trailer.keyA))]); pairs.push(["access",toHex(new Uint8Array(xMf.trailer.access))]); pairs.push(["key B",toHex(new Uint8Array(xMf.trailer.keyB))]); }
+      box.appendChild(kvBox(pairs)); } }
+  if(xIclass){ if(xIclass.ok) box.appendChild(kvBox([["iCLASS CSN",xIclass.csn]]));
+    else box.appendChild(el("div",{class:"note warn",style:"margin-top:8px"},["iCLASS: "+(xIclass.reason||"no card")])); }
+  if(!xRaw&&!xApdu&&!xMf&&!xIclass) box.appendChild(el("div",{class:"muted small"},["Run an exchange above to see results."]));
+}
+function renderXchg(main){
+  main.appendChild(el("div",{class:"panel"},[
+    el("div",{class:"eyebrow"},["Station 04 &middot; own or authorized"]),
+    el("h2",{class:"sect-title"},["Card exchange"]),
+    el("div",{class:"help"},["Hold a conversation with an HF card. The browser composes the bytes; the Proxmark moves them over the air. This reads what your keys and the card allow. It does not write. Use it only on cards you own or are authorized to test."]),
+    el("div",{class:"note warn"},["Selecting keeps the field on for the exchange and drops it afterward."])
+  ]));
+  // Raw 14a
+  const rawIn=el("input",{type:"text",class:"mono",id:"rawIn",placeholder:"E0 50",style:"flex:1;min-width:180px"});
+  const selChk=el("input",{type:"checkbox",id:"rawSel",checked:"checked"});
+  const crcChk=el("input",{type:"checkbox",id:"rawCrc",checked:"checked"});
+  main.appendChild(el("div",{class:"panel"},[
+    el("div",{class:"eyebrow"},["Raw 14a"]),
+    el("h3",{class:"sect-title"},["Transceive bytes"]),
+    el("div",{class:"help"},["Send raw ISO14443-A bytes and see the card's reply. Append CRC lets the device add the 2-byte CRC-A for you."]),
+    el("div",{class:"row"},[ rawIn ]),
+    el("div",{class:"row small",style:"margin-top:8px;gap:16px"},[
+      el("label",{class:"row",style:"gap:6px"},[selChk,"select first"]),
+      el("label",{class:"row",style:"gap:6px"},[crcChk,"append CRC"]),
+      el("button",{class:"btn",onclick:()=>runRaw(rawIn.value, selChk.checked, crcChk.checked)},["Send"]),
+      el("button",{class:"btn ghost",onclick:()=>{ rawIn.value="E0 50"; }},["RATS example"])
+    ])
+  ]));
+  // APDU bench
+  main.appendChild(el("div",{class:"panel"},[
+    el("div",{class:"eyebrow"},["APDU bench"]),
+    el("h3",{class:"sect-title"},["Preset chains"]),
+    el("div",{class:"help"},["Each preset selects the card, runs an APDU sequence, and decodes the result. The Proxmark handles ISO14443-4 framing and CRC."]),
+    el("div",{class:"row"},[
+      el("button",{class:"btn",onclick:()=>runApduChain("desfire")},["DESFire GetVersion"]),
+      el("button",{class:"btn ghost",onclick:()=>runApduChain("ndef")},["NDEF read"]),
+      el("button",{class:"btn ghost",onclick:()=>runApduChain("ppse")},["EMV PPSE"])
+    ])
+  ]));
+  // MIFARE Classic
+  const mfBlock=el("input",{type:"text",class:"mono",id:"mfBlock",value:"0",style:"width:70px"});
+  const mfKeyT=el("select",{id:"mfKeyT"},[el("option",{value:"0"},["Key A"]),el("option",{value:"1"},["Key B"])]);
+  const mfKey=el("input",{type:"text",class:"mono",id:"mfKey",value:"FFFFFFFFFFFF",style:"width:170px"});
+  main.appendChild(el("div",{class:"panel"},[
+    el("div",{class:"eyebrow"},["MIFARE Classic"]),
+    el("h3",{class:"sect-title"},["Keyed block read"]),
+    el("div",{class:"help"},["Read one block with a key you supply. Trailer blocks show the key and access bytes the card returns."]),
+    el("div",{class:"row"},[
+      el("label",{class:"fld"},["Block",mfBlock]),
+      el("label",{class:"fld"},["Key type",mfKeyT]),
+      el("label",{class:"fld"},["Key (6 bytes)",mfKey]),
+      el("button",{class:"btn",style:"align-self:flex-end",onclick:()=>runMfBlock(parseInt(mfBlock.value,10)||0, parseInt(mfKeyT.value,10), mfKey.value)},["Read block"])
+    ])
+  ]));
+  // iCLASS
+  main.appendChild(el("div",{class:"panel"},[
+    el("div",{class:"eyebrow"},["iCLASS / Picopass"]),
+    el("h3",{class:"sect-title"},["Read CSN"]),
+    el("div",{class:"help"},["Select an iCLASS card and read its card serial number. Read only."]),
+    el("div",{class:"row"},[ el("button",{class:"btn",onclick:runIclass},["Read iCLASS CSN"]) ])
+  ]));
+  main.appendChild(el("div",{class:"panel"},[ el("div",{class:"eyebrow"},["Results"]), el("div",{id:"xchgOut",style:"margin-top:6px"}) ]));
+  renderXchgOut();
+}
+
+/* --------- CAPTURE: sniff -> trace ladder -> MFKey64 --------- */
+async function downloadBigBuf(nbytes){
+  const collected=collectFor(2500);
+  await sendFrame(encodeCommandMIX(OPS.CMD_DOWNLOAD_BIGBUF,[0,nbytes,0],null),OPS.CMD_DOWNLOAD_BIGBUF,"download bigbuf "+nbytes);
+  const frames=await collected;
+  return reassembleBigBuf(frames,OPS.CMD_DOWNLOADED_BIGBUF,nbytes);
+}
+let capTrace=[], capAuth=null, capKey=null, capBusy=false;
+async function captureSniff(){
+  toast("Sniffing... present a card to the reader");
+  await sendFrame(encodeCommandNG(OPS.CMD_HF_ISO14443A_SNIFF,null),OPS.CMD_HF_ISO14443A_SNIFF,"14a sniff");
+  await new Promise(r=>setTimeout(r,300));
+  await sendFrame(encodeCommandNG(OPS.CMD_BREAK_LOOP,null),OPS.CMD_BREAK_LOOP,"stop sniff");
+  const raw=await downloadBigBuf(1024);
+  capTrace=parseTrace(raw); capAuth=extractAuth(capTrace); capKey=null;
+  logLedger("sys",null,null,"sniff: "+capTrace.length+" frames"+(capAuth?", auth found":""));
+  if(current==="capture") render();
+  toast(capTrace.length?("Captured "+capTrace.length+" frames"):"No trace",!capTrace.length);
+}
+function recoverFromAuth(a){
+  if(!a){ toast("No auth nonces",true); return; }
+  capBusy=true; capKey=null; if(current==="capture") render();
+  setTimeout(()=>{
+    try{ const k=mfkey64(a.uid,a.nt,a.nr,a.ar,a.at); capKey=k!==null?keyHex(k):"(no key found)"; logLedger("sys",null,null,"mfkey64: "+capKey); }
+    catch(e){ capKey="(error)"; }
+    capBusy=false; if(current==="capture") render();
+    toast(capKey&&capKey.length===12?("Key "+capKey):"Recovery failed", !(capKey&&capKey.length===12));
+  },40);
+}
+let capManual={uid:"CAFEBABE",nt:"1234ABCD",nr:"89ABCDEF",ar:"B5CC8B2B",at:"FB0353FC"};
+function recoverManual(){ const h=(s)=>parseInt((s||"").replace(/[^0-9a-f]/gi,""),16)>>>0;
+  recoverFromAuth({uid:h(capManual.uid),nt:h(capManual.nt),nr:h(capManual.nr),ar:h(capManual.ar),at:h(capManual.at)}); }
+function renderCapture(main){
+  main.appendChild(el("div",{class:"panel"},[
+    el("div",{class:"eyebrow"},["Station 05 &middot; own or authorized"]),
+    el("h2",{class:"sect-title"},["Capture and recover"]),
+    el("div",{class:"help"},["Sniff an ISO14443-A exchange into a readable ladder, then recover a MIFARE Classic key from a captured authentication. The Proxmark sniffs; the key recovery (crapto1 / MFKey64) runs entirely in your browser. Use only on cards and readers you own or are authorized to test."]),
+    el("div",{class:"row"},[ el("button",{class:"btn",onclick:captureSniff},["Sniff (start / stop / download)"]) ])
+  ]));
+  const ladder=el("div",{class:"feed",style:"margin-top:4px;max-height:260px"});
+  if(!capTrace.length) ladder.appendChild(el("div",{class:"line"},[el("span",{class:"body muted"},["No trace yet. Sniff to capture a ladder."])]));
+  capTrace.forEach(r=>{ const who=r.isResp?"TAG":"RDR"; const ann=annotate14a(r);
+    ladder.appendChild(el("div",{class:"line"},[
+      el("span",{class:"pfx",style:"width:44px;color:"+(r.isResp?"var(--phos)":"var(--accent)")},[who]),
+      el("span",{class:"mono small",style:"flex:1"},[toHex(r.data)]),
+      el("span",{class:"small muted",style:"width:110px;text-align:right"},[ann])
+    ])); });
+  main.appendChild(el("div",{class:"panel"},[ el("div",{class:"eyebrow"},["Trace ladder"]), ladder ]));
+  const recBox=el("div",{});
+  if(capAuth){
+    recBox.appendChild(el("div",{class:"note ok"},["Full authentication found: block "+capAuth.block+", key "+capAuth.keytype+"."]));
+    recBox.appendChild(el("div",{class:"kv",style:"margin-top:8px"},[
+      el("b",{},["uid"]),el("span",{class:"mono"},[capAuth.uid!==null?capAuth.uid.toString(16).padStart(8,"0").toUpperCase():"?"]),
+      el("b",{},["nt"]),el("span",{class:"mono"},[capAuth.nt.toString(16).padStart(8,"0").toUpperCase()]),
+      el("b",{},["nr"]),el("span",{class:"mono"},[capAuth.nr.toString(16).padStart(8,"0").toUpperCase()]),
+      el("b",{},["ar"]),el("span",{class:"mono"},[capAuth.ar.toString(16).padStart(8,"0").toUpperCase()]),
+      el("b",{},["at"]),el("span",{class:"mono"},[capAuth.at.toString(16).padStart(8,"0").toUpperCase()])
+    ]));
+    recBox.appendChild(el("div",{class:"row",style:"margin-top:10px"},[
+      el("button",{class:"btn",disabled:capBusy?"disabled":null,onclick:()=>recoverFromAuth(capAuth)},[capBusy?"Recovering...":"Recover key (MFKey64)"])
+    ]));
+  } else recBox.appendChild(el("div",{class:"muted small"},["Sniff a reader authenticating to a card to auto-extract nonces, or enter them below."]));
+  if(capKey) recBox.appendChild(el("div",{class:"panel2",style:"background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px"},[
+    el("div",{class:"kv"},[ el("b",{},["Recovered key"]), el("span",{class:"mono",style:"font-size:18px;color:var(--phos)"},[capKey]) ]) ]));
+  main.appendChild(el("div",{class:"panel"},[ el("div",{class:"eyebrow"},["Key recovery (MFKey64)"]), el("h3",{class:"sect-title"},["From the captured auth"]), recBox ]));
+  const mk=(k,ph)=>{ const inp=el("input",{type:"text",class:"mono",value:capManual[k],style:"width:120px",oninput:(e)=>capManual[k]=e.target.value}); return el("label",{class:"fld"},[ph,inp]); };
+  main.appendChild(el("div",{class:"panel"},[
+    el("div",{class:"eyebrow"},["Manual MFKey64"]),
+    el("h3",{class:"sect-title"},["Enter nonces"]),
+    el("div",{class:"help"},["Paste uid, nt, nr, {ar}, {at} from any full Classic authentication (8 hex each) to recover the key."]),
+    el("div",{class:"row",style:"flex-wrap:wrap"},[ mk("uid","uid"), mk("nt","nt"), mk("nr","nr"), mk("ar","{ar}"), mk("at","{at}") ]),
+    el("div",{class:"row",style:"margin-top:10px"},[ el("button",{class:"btn",disabled:capBusy?"disabled":null,onclick:recoverManual},[capBusy?"Recovering...":"Recover key"]) ])
+  ]));
+}
+
+/* --------- FORGE: emulate + write (first writing station) --------- */
+let forgeMsg=null;
+function forgeSay(t,bad){ forgeMsg={t,bad:!!bad}; if(current==="forge") render(); toast(t,bad); }
+async function emulate(tagtype, uidHex){
+  const uid=hexToBytes(uidHex); if(![4,7,10].includes(uid.length)){ forgeSay("UID must be 4, 7, or 10 bytes",true); return; }
+  await sendFrame(encodeCommandNG(OPS.CMD_HF_ISO14443A_SIMULATE,buildSimPayload(tagtype,uid)),OPS.CMD_HF_ISO14443A_SIMULATE,"simulate type "+tagtype);
+  logLedger("tx",OPS.CMD_HF_ISO14443A_SIMULATE,"CMD_HF_ISO14443A_SIMULATE","emulate "+toHex(uid));
+  forgeSay("Emulating "+(SIM_TYPES.find(t=>t[0]===tagtype)||[,"tag"])[1]+" with UID "+toHex(uid)+". Stop from Helm or reset.");
+}
+async function mfWriteKeyed(block, keytype, keyHex, dataHex){
+  const key=hexToBytes(keyHex), data=hexToBytes(dataHex);
+  if(key.length!==6){ forgeSay("Key must be 6 bytes (12 hex)",true); return; }
+  if(data.length!==16){ forgeSay("Block data must be 16 bytes (32 hex)",true); return; }
+  const p=waitFor(f=>f.cmd===OPS.CMD_HF_MIFARE_WRITEBL,1500);
+  await sendFrame(encodeCommandMIX(OPS.CMD_HF_MIFARE_WRITEBL,[block,keytype,0],buildKeyedWriteData(key,data)),OPS.CMD_HF_MIFARE_WRITEBL,"mf write b"+block);
+  const f=await p; const okv=f && (decodeMix(f).oldarg[0]&0xffn)!==0n;
+  logLedger("tx",OPS.CMD_HF_MIFARE_WRITEBL,"CMD_HF_MIFARE_WRITEBL","write b"+block+(okv?" ok":" fail"));
+  forgeSay(okv?("Block "+block+" written"):("Write failed (wrong key or no card)"), !okv);
+}
+async function mfWriteMagic(block, dataHex){
+  const data=hexToBytes(dataHex); if(data.length!==16){ forgeSay("Block data must be 16 bytes (32 hex)",true); return; }
+  const p=waitFor(f=>f.cmd===OPS.CMD_HF_MIFARE_CSETBL,1500);
+  await sendFrame(encodeCommandMIX(OPS.CMD_HF_MIFARE_CSETBL,[MAGIC_SINGLE_WUPC,block,0],data),OPS.CMD_HF_MIFARE_CSETBL,"magic set b"+block);
+  const f=await p; const okv=f && (decodeMix(f).oldarg[0]&0xffn)!==0n;
+  logLedger("tx",OPS.CMD_HF_MIFARE_CSETBL,"CMD_HF_MIFARE_CSETBL","magic b"+block+(okv?" ok":" fail"));
+  forgeSay(okv?("Magic block "+block+" written"):("Write failed (no Gen1a card?)"), !okv);
+}
+function magicBlock0FromUid(uid4){ const bcc=uid4.reduce((a,b)=>a^b,0);
+  return new Uint8Array([...uid4,bcc,0x08,0x04,0x00,0x62,0x63,0x64,0x65,0x66,0x67,0x68,0x69]); }
+async function t55Write(block, data32, pwdHex, usePwd){
+  const pwd=usePwd? (parseInt((pwdHex||"").replace(/[^0-9a-f]/gi,""),16)>>>0) : 0;
+  await sendFrame(encodeCommandNG(OPS.CMD_LF_T55XX_WRITEBL,buildT55Write(block,data32,pwd,usePwd)),OPS.CMD_LF_T55XX_WRITEBL,"t55 write b"+block);
+  await new Promise(r=>setTimeout(r,120));
+  logLedger("tx",OPS.CMD_LF_T55XX_WRITEBL,"CMD_LF_T55XX_WRITEBL","t55 b"+block+" = "+data32.toString(16));
+}
+async function t55CloneEm410x(idHex){
+  const clean=(idHex||"").replace(/[^0-9a-f]/gi,""); if(clean.length!==10){ forgeSay("EM410x ID must be 10 hex (40 bits)",true); return; }
+  const id40=clean.split("").map(c=>parseInt(c,16)); const c=em410xToT55(id40);
+  await t55Write(0,c.config,null,false); await t55Write(1,c.block1,null,false); await t55Write(2,c.block2,null,false);
+  forgeSay("Cloned EM410x "+clean.toUpperCase()+" to T55xx (config "+c.config.toString(16).padStart(8,"0")+", 2 data blocks).");
+}
+function renderForge(main){
+  main.appendChild(el("div",{class:"panel"},[
+    el("div",{class:"eyebrow"},["Station 06 &middot; writes modify cards"]),
+    el("h2",{class:"sect-title"},["Forge: emulate and write"]),
+    el("div",{class:"help"},["The first station that changes things. It can make the Proxmark act as a card, and it can write blocks to cards you own. Writing to block 0 or a chip config can permanently alter or brick a card. Use only on cards you own or are authorized to modify."]),
+    forgeMsg? el("div",{class:"note "+(forgeMsg.bad?"warn":"ok")},[forgeMsg.t]) : el("div",{class:"note"},["Nothing forged yet."])
+  ]));
+  // Emulate
+  const simSel=el("select",{id:"simType"}, SIM_TYPES.map(t=>el("option",{value:String(t[0])},[t[1]])));
+  const simUid=el("input",{type:"text",class:"mono",id:"simUid",value:"11223344",style:"width:150px"});
+  main.appendChild(el("div",{class:"panel"},[
+    el("div",{class:"eyebrow"},["Emulate"]), el("h3",{class:"sect-title"},["Act as a card (14a)"]),
+    el("div",{class:"help"},["Simulate a tag of a chosen type and UID. UID length picks the flag automatically (4, 7, or 10 bytes)."]),
+    el("div",{class:"row"},[ el("label",{class:"fld"},["Type",simSel]), el("label",{class:"fld"},["UID (hex)",simUid]),
+      el("button",{class:"btn",style:"align-self:flex-end",onclick:()=>emulate(parseInt(simSel.value,10),simUid.value)},["Start emulation"]) ])
+  ]));
+  // MIFARE write
+  const mode=el("select",{id:"mfMode"},[el("option",{value:"keyed"},["Normal (keyed)"]),el("option",{value:"magic"},["Magic Gen1a (no key)"])]);
+  const wBlock=el("input",{type:"text",class:"mono",value:"1",style:"width:60px"});
+  const wKeyT=el("select",{},[el("option",{value:"0"},["Key A"]),el("option",{value:"1"},["Key B"])]);
+  const wKey=el("input",{type:"text",class:"mono",value:"FFFFFFFFFFFF",style:"width:150px"});
+  const wData=el("input",{type:"text",class:"mono",value:"00000000000000000000000000000000",style:"width:270px"});
+  const keyRow=el("label",{class:"fld"},["Key",wKey]);
+  mode.onchange=()=>{ keyRow.style.display=mode.value==="magic"?"none":""; wKeyT.parentElement.style.display=mode.value==="magic"?"none":""; };
+  const cloneUid=el("input",{type:"text",class:"mono",value:"11223344",style:"width:120px"});
+  main.appendChild(el("div",{class:"panel"},[
+    el("div",{class:"eyebrow"},["MIFARE Classic write"]), el("h3",{class:"sect-title"},["Write a block"]),
+    el("div",{class:"help"},["Normal mode writes with a key you supply. Magic Gen1a writes any block without a key, including block 0 (the UID) on a Chinese magic card."]),
+    el("div",{class:"row",style:"flex-wrap:wrap"},[ el("label",{class:"fld"},["Mode",mode]), el("label",{class:"fld"},["Block",wBlock]),
+      el("label",{class:"fld"},["Key type",wKeyT]), keyRow, el("label",{class:"fld"},["Data (16 bytes)",wData]) ]),
+    el("div",{class:"row",style:"margin-top:10px"},[ el("button",{class:"btn",onclick:()=>{ mode.value==="magic"? mfWriteMagic(parseInt(wBlock.value,10)||0, wData.value) : mfWriteKeyed(parseInt(wBlock.value,10)||0, parseInt(wKeyT.value,10), wKey.value, wData.value); }},["Write block"]) ]),
+    el("div",{class:"row",style:"margin-top:12px;align-items:flex-end"},[ el("label",{class:"fld"},["Clone UID to Gen1a block 0",cloneUid]),
+      el("button",{class:"btn ghost",onclick:()=>{ const u=hexToBytes(cloneUid.value); if(u.length!==4){ forgeSay("Clone UID must be 4 bytes",true); return; } mfWriteMagic(0, toHex(magicBlock0FromUid(u)).replace(/ /g,"")); }},["Clone UID"]) ])
+  ]));
+  // T55xx write
+  const tBlock=el("input",{type:"text",class:"mono",value:"1",style:"width:60px"});
+  const tData=el("input",{type:"text",class:"mono",value:"00148040",style:"width:120px"});
+  const tPwd=el("input",{type:"text",class:"mono",value:"",placeholder:"optional",style:"width:120px"});
+  const emId=el("input",{type:"text",class:"mono",value:"0F0368568B",style:"width:150px"});
+  main.appendChild(el("div",{class:"panel"},[
+    el("div",{class:"eyebrow"},["T55xx write"]), el("h3",{class:"sect-title"},["Write a block / clone EM410x"]),
+    el("div",{class:"help"},["Write a raw 32-bit block to a T5577, or clone a 40-bit EM410x ID onto a blank T5577 (config plus two data blocks). Block 0 is the config; a wrong config can make the tag unreadable."]),
+    el("div",{class:"row",style:"flex-wrap:wrap"},[ el("label",{class:"fld"},["Block",tBlock]), el("label",{class:"fld"},["Data (8 hex)",tData]),
+      el("label",{class:"fld"},["Password",tPwd]),
+      el("button",{class:"btn",style:"align-self:flex-end",onclick:()=>{ const d=parseInt((tData.value||"").replace(/[^0-9a-f]/gi,""),16)>>>0; const up=!!(tPwd.value.trim()); t55Write(parseInt(tBlock.value,10)||0,d,tPwd.value,up).then(()=>forgeSay("T55xx block "+(parseInt(tBlock.value,10)||0)+" written (verify by reading).")); }},["Write block"]) ]),
+    el("div",{class:"row",style:"margin-top:12px;align-items:flex-end"},[ el("label",{class:"fld"},["EM410x ID (10 hex)",emId]),
+      el("button",{class:"btn ghost",onclick:()=>t55CloneEm410x(emId.value)},["Clone EM410x to T55xx"]) ])
+  ]));
+  main.appendChild(el("div",{class:"panel"},[ el("div",{class:"eyebrow"},["EM4x50 write"]),
+    el("div",{class:"help"},["EM4x50 word writes are planned for a later version. Its command carries password and bruteforce fields, and I would not ship that encoding without hardware verification."]) ]));
+}
+
+/* --------- BENCH: RDV4 variant + smartcard + standalone + TEST BENCH export --------- */
+let benchCap=null, benchAtr=null, benchSc=null;
+async function benchQueryCaps(){
+  const p=waitFor(f=>f.cmd===OPS.CMD_CAPABILITIES,1500);
+  await sendFrame(encodeCommandNG(OPS.CMD_CAPABILITIES,null),OPS.CMD_CAPABILITIES,"capabilities");
+  const f=await p; benchCap = f? parseCapabilities(f.data) : {ok:false};
+  logLedger("sys",null,null,"capabilities: "+(benchCap.ok?variantLabel(benchCap):"none"));
+  if(current==="bench") render(); toast(benchCap.ok?variantLabel(benchCap):"No capabilities",!benchCap.ok);
+}
+async function benchSmartAtr(){
+  const p=waitFor(f=>f.cmd===OPS.CMD_SMART_ATR,2000);
+  await sendFrame(encodeCommandNG(OPS.CMD_SMART_ATR,null),OPS.CMD_SMART_ATR,"smart atr");
+  const f=await p; benchAtr = f? parseAtr(f.data) : {ok:false};
+  if(current==="bench") render(); toast(benchAtr.ok?("ATR "+benchAtr.atr_len+" bytes"):"No card",!benchAtr.ok);
+}
+async function benchSmartApdu(hex){
+  const apdu=hexToBytes(hex); if(!apdu.length){ toast("Enter an APDU",true); return; }
+  const p=waitFor(f=>f.cmd===OPS.CMD_SMART_RAW,2000);
+  await sendFrame(encodeCommandNG(OPS.CMD_SMART_RAW,buildSmartRaw(SC.RAW|SC.CONNECT,apdu,0)),OPS.CMD_SMART_RAW,"smart apdu "+toHex(apdu));
+  const f=await p; benchSc = f? (()=>{ const pr=parseApduResp(f.data); return { hex:toHex(f.data), sw:pr.swHex, meaning:pr.meaning }; })() : null;
+  if(current==="bench") render(); toast(benchSc?("SW "+benchSc.sw):"No response",!benchSc);
+}
+async function benchStandalone(mode){
+  await sendFrame(encodeCommandNG(OPS.CMD_STANDALONE,buildStandalone(mode)),OPS.CMD_STANDALONE,"standalone "+mode);
+  logLedger("tx",OPS.CMD_STANDALONE,"CMD_STANDALONE","standalone "+mode);
+  toast("Standalone "+mode+" requested (runs on device firmware).");
+}
+function benchExport(){
+  const pkg=buildTestBenchExport(APP, benchCap, State.ledger);
+  download("diviner-testbench-"+Date.now()+".json", JSON.stringify(pkg,null,2));
+  toast("TEST BENCH package exported");
+}
+function featRow(label,on){ return el("div",{class:"row",style:"justify-content:space-between;padding:3px 0"},[
+  el("span",{class:"small"},[label]), el("span",{class:"mono small",style:"color:"+(on?"var(--phos)":"var(--muted)")},[on?"yes":"no"]) ]); }
+function renderBench(main){
+  main.appendChild(el("div",{class:"panel"},[
+    el("div",{class:"eyebrow"},["Station 07 &middot; RDV4 depth"]),
+    el("h2",{class:"sect-title"},["Bench"]),
+    el("div",{class:"help"},["Read what the device is and use the parts only an RDV4 has: onboard flash, the contact smartcard slot, and standalone modes. Then export a session package for TEST BENCH."]),
+    el("div",{class:"row"},[ el("button",{class:"btn",onclick:benchQueryCaps},["Query capabilities"]) ])
+  ]));
+  // variant + feature matrix
+  const vbox=el("div",{});
+  if(benchCap&&benchCap.ok){
+    vbox.appendChild(el("div",{class:"note ok"},[variantLabel(benchCap)+"  &middot;  fw caps v"+benchCap.version]));
+    vbox.appendChild(el("div",{class:"kv",style:"margin-top:8px"},[
+      el("b",{},["baud"]),el("span",{class:"mono"},[String(benchCap.baudrate)]),
+      el("b",{},["BigBuf"]),el("span",{class:"mono"},[benchCap.bigbuf_size+" bytes"]) ]));
+    const F=benchCap.features; const cols=el("div",{class:"row",style:"gap:24px;flex-wrap:wrap;margin-top:8px"},[
+      el("div",{style:"flex:1;min-width:180px"},[ el("div",{class:"eyebrow"},["RDV4"]), featRow("flash",F.hw_available_flash), featRow("smartcard",F.hw_available_smartcard), featRow("FPC usart",F.compiled_with_fpc_usart) ]),
+      el("div",{style:"flex:1;min-width:180px"},[ el("div",{class:"eyebrow"},["LF"]), featRow("lf",F.compiled_with_lf), featRow("hitag",F.compiled_with_hitag), featRow("em4x50",F.compiled_with_em4x50) ]),
+      el("div",{style:"flex:1;min-width:180px"},[ el("div",{class:"eyebrow"},["HF"]), featRow("14a",F.compiled_with_iso14443a), featRow("iclass",F.compiled_with_iclass), featRow("felica",F.compiled_with_felica), featRow("legic",F.compiled_with_legicrf), featRow("hf sniff",F.compiled_with_hfsniff) ])
+    ]);
+    vbox.appendChild(cols);
+  } else vbox.appendChild(el("div",{class:"muted small"},["Query capabilities to identify the device and its features."]));
+  main.appendChild(el("div",{class:"panel"},[ el("div",{class:"eyebrow"},["Variant"]), vbox ]));
+  // smartcard
+  const scHasHw = benchCap&&benchCap.ok&&benchCap.features.hw_available_smartcard;
+  const apduIn=el("input",{type:"text",class:"mono",value:"00 A4 04 00 0E 32 50 41 59 2E 53 59 53 2E 44 44 46 30 31 00",style:"flex:1;min-width:220px"});
+  const scOut=el("div",{style:"margin-top:8px"});
+  if(benchAtr){ if(benchAtr.ok){ const info=atrInfo(benchAtr.atr);
+      scOut.appendChild(el("div",{class:"kv"},[ el("b",{},["ATR"]),el("span",{class:"mono"},[toHex(new Uint8Array(benchAtr.atr))]),
+        el("b",{},["convention"]),el("span",{class:"mono"},[info.convention]), el("b",{},["historical"]),el("span",{class:"mono"},[String(info.historicalBytes)+" bytes"]) ])); }
+    else scOut.appendChild(el("div",{class:"note warn"},["No smartcard detected."])); }
+  if(benchSc) scOut.appendChild(el("div",{class:"panel2",style:"background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:6px"},[
+    el("div",{class:"mono small"},["< "+benchSc.hex]), el("div",{class:"small muted"},["["+benchSc.sw+" "+benchSc.meaning+"]"]) ]));
+  main.appendChild(el("div",{class:"panel"},[
+    el("div",{class:"eyebrow"},["Smartcard (contact)"]), el("h3",{class:"sect-title"},["ATR and APDU"]),
+    el("div",{class:"help"},["The RDV4 contact slot speaks ISO7816. Read the ATR, then send APDUs (same decoding as the Exchange station)."]),
+    scHasHw?null:el("div",{class:"note warn"},["This device does not report a smartcard slot. The controls still send, but only an RDV4 will answer."]),
+    el("div",{class:"row"},[ el("button",{class:"btn",onclick:benchSmartAtr},["Get ATR"]) ]),
+    el("div",{class:"row",style:"margin-top:10px"},[ apduIn, el("button",{class:"btn",onclick:()=>benchSmartApdu(apduIn.value)},["Send APDU"]) ]),
+    scOut
+  ].filter(Boolean)));
+  // standalone
+  const modeSel=el("select",{}, STANDALONE_MODES.map(m=>el("option",{value:m},[m])));
+  main.appendChild(el("div",{class:"panel"},[
+    el("div",{class:"eyebrow"},["Standalone"]), el("h3",{class:"sect-title"},["Run without a computer"]),
+    el("div",{class:"help"},["Start a standalone mode that runs on the Proxmark itself. Which modes exist depends on the firmware build; this list is the common ones."]),
+    el("div",{class:"row"},[ el("label",{class:"fld"},["Mode",modeSel]), el("button",{class:"btn",style:"align-self:flex-end",onclick:()=>benchStandalone(modeSel.value)},["Start standalone"]) ])
+  ]));
+  // export
+  main.appendChild(el("div",{class:"panel"},[
+    el("div",{class:"eyebrow"},["TEST BENCH export"]), el("h3",{class:"sect-title"},["Session package"]),
+    el("div",{class:"help"},["Export the device profile and this session's ledger as a JSON package for the TEST BENCH instrument (FI-081)."]),
+    el("div",{class:"row"},[ el("button",{class:"btn",onclick:benchExport},["Export for TEST BENCH"]) ])
+  ]));
+}
+
+/* --------- LF: field station (device demod + browser demod + access formats) --------- */
+let lfDemod=null; let lfWave=null; let lfWatchLines=[]; let lfWieOut=null;
+async function lfAcquireDemod(){
+  toast("Acquiring LF samples...");
+  const samples=8000;
+  const pAcq=waitFor(f=>f.cmd===OPS.CMD_LF_ACQ_RAW_ADC,3000);
+  const acqPayload=new Uint8Array(4); new DataView(acqPayload.buffer).setUint32(0,samples,true);
+  await sendFrame(encodeCommandNG(OPS.CMD_LF_ACQ_RAW_ADC,acqPayload),OPS.CMD_LF_ACQ_RAW_ADC,"lf acquire "+samples);
+  const acq=await pAcq;
+  let bytes=samples;
+  if(acq&&acq.data.length>=4){ const bits=new DataView(acq.data.buffer,acq.data.byteOffset,acq.data.byteLength).getUint32(0,true); if(bits>0) bytes=Math.floor(bits/8); }
+  const collected=collectFor(2500);
+  await sendFrame(encodeCommandMIX(OPS.CMD_DOWNLOAD_BIGBUF,[0,bytes,0],null),OPS.CMD_DOWNLOAD_BIGBUF,"download bigbuf "+bytes);
+  const frames=await collected;
+  const raw=reassembleBigBuf(frames,OPS.CMD_DOWNLOADED_BIGBUF,bytes);
+  const sig=new Int8Array(raw.buffer,raw.byteOffset,raw.length);
+  lfWave=envelope(sig,160);
+  lfDemod=em410xDecode(sig);
+  logLedger("sys",null,null,"lf demod: "+(lfDemod.ok?("EM410x "+lfDemod.id):("no tag ("+(lfDemod.reason||"")+")")));
+  if(current==="lf") render();
+  toast(lfDemod.ok?("EM410x "+lfDemod.id):"No EM410x tag decoded",!lfDemod.ok);
+}
+async function lfWatch(kind){
+  const map={em410x:OPS.CMD_LF_EM410X_WATCH,hid:OPS.CMD_LF_HID_WATCH,io:OPS.CMD_LF_IO_WATCH,awid:OPS.CMD_LF_AWID_WATCH};
+  const cmd=map[kind]; lfWatchLines=[];
+  const collector=collectFor(1600);
+  await sendFrame(encodeCommandNG(cmd,null),cmd,kind+" watch");
+  const frames=await collector;
+  frames.forEach(f=>{ if(f.cmd===OPS.CMD_DEBUG_PRINT_STRING){ const s=extractAscii(f.data,1).join(" ").trim(); if(s) lfWatchLines.push(s); } });
+  await sendFrame(encodeCommandNG(OPS.CMD_BREAK_LOOP,null),OPS.CMD_BREAK_LOOP,"break loop");
+  if(current==="lf") render();
+  toast(lfWatchLines.length?("Read "+lfWatchLines.length+" line(s)"):"No tag seen",!lfWatchLines.length);
+}
+async function lfChip(kind){
+  if(kind==="t55"){ await sendFrame(encodeCommandNG(OPS.CMD_LF_T55XX_RESET_READ,null),OPS.CMD_LF_T55XX_RESET_READ,"t55xx reset read"); await lfAcquireDemod(); return; }
+  if(kind==="em4x50"){ const p=waitFor(f=>f.cmd===OPS.CMD_DEBUG_PRINT_STRING,1200,true);
+    await sendFrame(encodeCommandNG(OPS.CMD_LF_EM4X50_INFO,null),OPS.CMD_LF_EM4X50_INFO,"em4x50 info");
+    const fr=await p; lfWatchLines=(fr||[]).map(f=>extractAscii(f.data,1).join(" ").trim()).filter(Boolean);
+    if(current==="lf") render(); toast(lfWatchLines.length?"EM4x50 replied":"No EM4x50",!lfWatchLines.length); }
+}
+function lfWiegand(bitStr){
+  const bits=parseBitString(bitStr);
+  if(!bits.length) lfWieOut={err:"Enter a binary bit string (0s and 1s)."};
+  else if(bits.length===26) lfWieOut={r:wiegand26Decode(bits)};
+  else lfWieOut={r:wiegandRaw(bits)};
+  renderLFWiegand();
+}
+function lfSparkline(env){
+  if(!env) return el("div",{class:"muted small"},["Acquire to see the waveform."]);
+  const ns="http://www.w3.org/2000/svg"; const w=env.length*2, h=54;
+  const svg=document.createElementNS(ns,"svg"); svg.setAttribute("viewBox","0 0 "+w+" "+h); svg.setAttribute("width","100%"); svg.setAttribute("height",h);
+  svg.setAttribute("preserveAspectRatio","none"); svg.setAttribute("role","img"); svg.setAttribute("aria-label","LF sample waveform");
+  const path=document.createElementNS(ns,"path"); let d="";
+  env.forEach(([lo,hi],i)=>{ const x=i*2; const y0=h/2-(hi/128)*(h/2-2); const y1=h/2-(lo/128)*(h/2-2); d+="M "+x+" "+y0+" L "+x+" "+y1+" "; });
+  path.setAttribute("d",d); path.setAttribute("stroke","var(--phos)"); path.setAttribute("stroke-width","1"); path.setAttribute("fill","none");
+  svg.appendChild(path); return svg;
+}
+function renderLFWiegand(){
+  const box=document.getElementById("wieOut"); if(!box) return; clear(box);
+  if(!lfWieOut){ box.appendChild(el("div",{class:"muted small"},["Paste a bit string from Read or Raw demod, or type one."])); return; }
+  if(lfWieOut.err){ box.appendChild(el("div",{class:"note warn"},[lfWieOut.err])); return; }
+  const r=lfWieOut.r, kv=el("div",{class:"kv"},[]); const add=(k,v)=>{ kv.appendChild(el("b",{},[k])); kv.appendChild(el("span",{},[String(v)])); };
+  add("Format",r.format);
+  if(r.facility!==undefined){ add("Facility",r.facility); add("Card",r.card); add("Parity", r.parityOk?"OK":"FAILED"); }
+  if(r.valueHex!==undefined) add("Value",r.valueHex);
+  box.appendChild(el("div",{class:"panel2",style:"background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px"},[kv]));
+}
+function renderLF(main){
+  const readOut=el("div",{class:"feed",style:"margin-top:10px;max-height:150px"});
+  lfWatchLines.forEach(l=>readOut.appendChild(el("div",{class:"line"},[el("span",{class:"body rx"},[l])])));
+  if(!lfWatchLines.length) readOut.appendChild(el("div",{class:"line"},[el("span",{class:"body muted"},["No device output yet."])]));
+  main.appendChild(el("div",{class:"panel"},[
+    el("div",{class:"eyebrow"},["Station 04 &middot; 125 kHz"]),
+    el("h2",{class:"sect-title"},["LF field"]),
+    el("div",{class:"help"},["Two honest paths. Read lets the Proxmark demodulate on-device and reports what it finds. Raw demod pulls samples into the browser and runs a self-tested EM410x demodulator you can watch."]),
+    el("div",{class:"eyebrow",style:"margin-top:6px"},["Read (device demodulates)"]),
+    el("div",{class:"row"},[
+      el("button",{class:"btn",onclick:()=>lfWatch("em410x")},["EM410x"]),
+      el("button",{class:"btn ghost",onclick:()=>lfWatch("hid")},["HID Prox"]),
+      el("button",{class:"btn ghost",onclick:()=>lfWatch("io")},["ioProx"]),
+      el("button",{class:"btn ghost",onclick:()=>lfWatch("awid")},["AWID"])
+    ]),
+    readOut
+  ]));
+  const demodBox=el("div",{style:"margin-top:10px"});
+  demodBox.appendChild(lfSparkline(lfWave));
+  if(lfDemod){
+    if(lfDemod.ok){
+      demodBox.appendChild(el("div",{class:"kv",style:"margin-top:10px"},[
+        el("b",{},["Tag"]),el("span",{},["EM410x (ASK / Manchester)"]),
+        el("b",{},["ID"]),el("span",{class:"mono"},[lfDemod.id]),
+        el("b",{},["Clock"]),el("span",{},["~"+lfDemod.halfBit+" samples/half-bit"]),
+        el("b",{},["Polarity"]),el("span",{},[lfDemod.polarity?"inverted":"normal"])
+      ]));
+    } else demodBox.appendChild(el("div",{class:"note warn",style:"margin-top:10px"},["No EM410x frame decoded ("+(lfDemod.reason||"")+"). The browser demod covers EM410x; use Read for HID, ioProx, AWID and Indala."]));
+  }
+  main.appendChild(el("div",{class:"panel"},[
+    el("div",{class:"eyebrow"},["Raw demod (browser DSP)"]),
+    el("h3",{class:"sect-title"},["Acquire and decode"]),
+    el("div",{class:"help"},["Triggers lf acquire, downloads BigBuf, and demodulates in the browser. Best effort on real captures: EM410x now, other modulations covered by Read today."]),
+    el("div",{class:"row"},[ el("button",{class:"btn",onclick:lfAcquireDemod},["Acquire + demod"]) ]),
+    demodBox
+  ]));
+  const wieIn=el("textarea",{id:"wieIn",placeholder:"binary bit string, e.g. 26 bits of 0 and 1"});
+  main.appendChild(el("div",{class:"panel"},[
+    el("div",{class:"eyebrow"},["Access format"]),
+    el("h3",{class:"sect-title"},["Wiegand decode"]),
+    el("div",{class:"help"},["Decode a raw bit string into facility and card number. 26-bit HID H10301 is parsed with parity verification; other lengths show a raw split with parity left unverified."]),
+    el("label",{class:"fld"},["Bit string",wieIn]),
+    el("div",{class:"row",style:"margin-top:10px"},[
+      el("button",{class:"btn",onclick:()=>lfWiegand(wieIn.value)},["Decode"]),
+      el("button",{class:"btn ghost",onclick:()=>{ wieIn.value="10000000100000000000010100"; lfWiegand(wieIn.value); }},["Load example"])
+    ]),
+    el("div",{id:"wieOut",style:"margin-top:12px"})
+  ]));
+  renderLFWiegand();
+  main.appendChild(el("div",{class:"panel"},[
+    el("div",{class:"eyebrow"},["Chips"]),
+    el("h3",{class:"sect-title"},["T55xx and EM4x50"]),
+    el("div",{class:"help"},["T55xx detect acquires and reports the modulation it sees; full block decode is a later item. EM4x50 info runs the device command and shows its reply."]),
+    el("div",{class:"row"},[
+      el("button",{class:"btn ghost",onclick:()=>lfChip("t55")},["T55xx detect"]),
+      el("button",{class:"btn ghost",onclick:()=>lfChip("em4x50")},["EM4x50 info"])
+    ])
+  ]));
+}
+
+/* --------- CONSOLE: raw packet workbench + live feed --------- */
+function renderConsole(main){
+  const opSel=el("select",{id:"opSel"});
+  Object.keys(OPS).forEach(k=>opSel.appendChild(el("option",{value:OPS[k]},[k+"  (0x"+OPS[k].toString(16).padStart(4,"0")+")"])));
+  opSel.appendChild(el("option",{value:"custom"},["custom opcode..."]));
+  const customOp=el("input",{type:"text",class:"mono",placeholder:"0x0000",id:"customOp",style:"max-width:120px"});
+  const styleSel=el("select",{id:"styleSel"},[el("option",{value:"ng"},["NG (raw payload)"]),el("option",{value:"mix"},["MIX (3 oldargs + payload)"])]);
+  const a0=el("input",{type:"text",class:"mono",placeholder:"arg0 e.g. 0x1",id:"arg0"});
+  const a1=el("input",{type:"text",class:"mono",placeholder:"arg1",id:"arg1"});
+  const a2=el("input",{type:"text",class:"mono",placeholder:"arg2",id:"arg2"});
+  const dataIn=el("textarea",{id:"dataIn",placeholder:"payload hex, e.g. de ad be ef"});
+  const argRow=el("div",{class:"row",id:"argRow",style:"display:none"},[
+    el("label",{class:"fld"},["arg0",a0]),el("label",{class:"fld"},["arg1",a1]),el("label",{class:"fld"},["arg2",a2])
+  ]);
+  styleSel.addEventListener("change",()=>{ argRow.style.display=styleSel.value==="mix"?"flex":"none"; });
+  const opWrap=el("label",{class:"fld"},["Command",opSel]);
+  const customWrap=el("label",{class:"fld",id:"customWrap",style:"display:none"},["Opcode",customOp]);
+  opSel.addEventListener("change",()=>{ customWrap.style.display=opSel.value==="custom"?"flex":"none"; });
+
+  const respBox=el("div",{id:"respBox",class:"panel2",style:"background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px;min-height:60px"},[
+    el("div",{class:"muted small"},["Response frames appear here."])
+  ]);
+
+  async function doSend(){
+    let cmd;
+    if(opSel.value==="custom"){ cmd=parseInt(customOp.value.replace(/^0x/i,""),16); if(isNaN(cmd)){ toast("Bad opcode",true); return; } }
+    else cmd=parseInt(opSel.value,10);
+    const data=hexToBytes(dataIn.value);
+    let bytes;
+    if(styleSel.value==="mix"){
+      const pa=(x)=>{ const s=(x||"").trim(); if(!s) return 0; return s.toLowerCase().startsWith("0x")?parseInt(s,16):parseInt(s,10)||0; };
+      bytes=encodeCommandMIX(cmd,[pa(a0.value),pa(a1.value),pa(a2.value)],data);
+    } else bytes=encodeCommandNG(cmd,data);
+    const collected=collectFor(700);
+    await sendFrame(bytes,cmd,"console send ("+styleSel.value+")");
+    const frames=await collected;
+    clear(respBox);
+    if(!frames.length){ respBox.appendChild(el("div",{class:"muted small"},["No response within 700 ms (some commands do not reply, or the device rebooted)."])); return; }
+    frames.forEach(f=>{
+      const name=OP_NAME[f.cmd]||("0x"+f.cmd.toString(16).padStart(4,"0"));
+      const box=el("div",{style:"border-bottom:1px solid var(--line);padding:8px 0"},[
+        el("div",{class:"row",style:"gap:8px"},[
+          el("span",{class:"chip"},[name]),
+          el("span",{class:"chip"},["len "+f.length]),
+          el("span",{class:"chip"},["status "+f.status]),
+          el("span",{class:"chip"},[f.ng?"NG":"MIX/OLD"]),
+          el("span",{class:"chip"},[f.crcOk?"crc ok":"crc?"])
+        ]),
+        f.data.length? el("div",{class:"mono small",style:"margin-top:6px;word-break:break-all;color:var(--ink)"},[toHex(f.data)]) : el("div",{class:"muted small",style:"margin-top:6px"},["(no payload)"]),
+        f.data.length? el("div",{class:"mono small muted",style:"margin-top:2px"},["ascii: "+extractAscii(f.data,1).join(" ")]) : null
+      ]);
+      respBox.appendChild(box);
+    });
+  }
+
+  main.appendChild(el("div",{class:"panel"},[
+    el("div",{class:"eyebrow"},["Station 04 &middot; raw wire"]),
+    el("h2",{class:"sect-title"},["Command console"]),
+    el("div",{class:"help"},["Craft any firmware command at the wire level. NG sends your payload as is; MIX prefixes three 64-bit oldargs the way the native client does for legacy commands. This is the escape hatch: anything the firmware answers, you can poke here."]),
+    el("div",{class:"grid g2"},[ el("div",{},[opWrap]), el("div",{},[customWrap]) ]),
+    el("div",{class:"row",style:"margin-top:10px"},[ el("label",{class:"fld"},["Frame style",styleSel]) ]),
+    argRow,
+    el("label",{class:"fld",style:"margin-top:10px"},["Payload (hex)",dataIn]),
+    el("div",{class:"row",style:"margin-top:12px"},[ el("button",{class:"btn",onclick:doSend},["Send frame"]),
+      el("button",{class:"btn ghost",onclick:()=>{ dataIn.value=""; }},["Clear payload"]) ]),
+    respBox
+  ]));
+
+  // live feed
+  const feed=el("div",{class:"feed",id:"consFeed"});
+  feedTargets.push((dir,rec)=>{
+    const line=el("div",{class:"line"},[
+      el("span",{class:"ts"},[rec.ts]),
+      el("span",{class:"dir "+(dir==="tx"?"tx":dir==="rx"?"rx":"sys")},[dir.toUpperCase()]),
+      el("span",{class:"body"},[ (rec.cmdName||rec.cmd||"")+(rec.note?("  "+rec.note):"")+(rec.hex?("  "+rec.hex):"") ])
+    ]);
+    feed.insertBefore(line,feed.firstChild);
+    while(feed.childNodes.length>200) feed.removeChild(feed.lastChild);
+  });
+  main.appendChild(el("div",{class:"panel"},[
+    el("div",{class:"row",style:"justify-content:space-between"},[
+      el("div",{},[ el("div",{class:"eyebrow"},["Live"]), el("h3",{class:"sect-title"},["Wire feed"]) ]),
+      el("label",{class:"row small",style:"gap:8px"},[ el("input",{type:"checkbox",checked:State.debug?"checked":null,onchange:(e)=>{ State.debug=e.target.checked; toast("Debug hex "+(State.debug?"on":"off")); }}), "show raw hex" ])
+    ]),
+    el("div",{class:"help"},["Every frame in and out, newest first. Turn on raw hex to log full byte strings to the feed and the ledger."]),
+    feed
+  ]));
+}
+
+/* --------- REFERENCE: command catalog + tables --------- */
+const REFCMDS=[
+  ["hw tune","fw","Measure LF and HF antenna voltages. Driven by the Tune station."],
+  ["hw version","fw","Firmware build strings and chip info."],
+  ["hw status","fw","Device memory, trace and clock report."],
+  ["hw ping","fw","Round-trip liveness check."],
+  ["hf search","fw","Sweep HF for any known tag and identify it."],
+  ["hf 14a reader","fw","Select an ISO14443-A card, report UID/ATQA/SAK/ATS."],
+  ["hf 14a info","fw","Deeper 14a fingerprint. Driven by the Scan station (read only)."],
+  ["hf 15 reader","fw","ISO15693 inventory."],
+  ["hf iclass reader","fw","Read an iCLASS card CSN."],
+  ["lf search","fw","Acquire LF samples and identify the tag."],
+  ["lf t55xx detect","fw","Detect a T55xx chip and its modulation."],
+  ["lf em 410x reader","fw","Read an EM410x tag id."],
+  ["hf mf autopwn","cl","Recover MIFARE Classic keys and dump. Runs in the native client (nested/darkside/hardnested)."],
+  ["hf mf nested","cl","Nested attack key recovery. Client-side cracking."],
+  ["hf mf hardnested","cl","Hardnested attack. Multi-megabyte tables, client-side."],
+  ["hf mf fchk","cl","Dictionary key check. Client-side dictionary + timing."],
+  ["hf mfdes","cl","DESFire application and file inspection. Client-side APDU logic."],
+  ["hf mfu dump","cl","Ultralight / NTAG dump. Client-side page walk."],
+  ["data plot","cl","Demodulate and plot captured samples. Client-side DSP."],
+  ["script run","cl","Run a Lua script. Client-side interpreter."],
+];
+function renderReference(main){
+  const search=el("input",{type:"text",placeholder:"filter commands...",id:"refSearch",style:"width:100%;max-width:340px"});
+  const list=el("div",{class:"reflist",id:"refList"});
+  function draw(q){
+    clear(list); q=(q||"").toLowerCase();
+    REFCMDS.filter(r=>r[0].includes(q)||r[2].toLowerCase().includes(q)).forEach(([name,kind,desc])=>{
+      list.appendChild(el("div",{class:"refrow"},[
+        el("code",{},[name]),
+        el("div",{class:"desc small muted"},[desc]),
+        el("span",{class:"tag "+(kind==="fw"?"fw":"cl")},[kind==="fw"?"firmware":"client-side"])
+      ]));
+    });
+  }
+  search.addEventListener("input",()=>draw(search.value)); draw("");
+
+  main.appendChild(el("div",{class:"panel"},[
+    el("div",{class:"eyebrow"},["Station 05"]),
+    el("h2",{class:"sect-title"},["Command reference"]),
+    el("div",{class:"help"},["The Proxmark3's real command surface is enormous. This marks the honest boundary: firmware primitives this bench can drive over the wire, versus operations that live in the native pm3 client (demodulation, key cracking, dictionaries, Lua) and cannot run in a browser."]),
+    el("div",{class:"row",style:"margin-bottom:12px"},[search,
+      el("span",{class:"tag fw"},["firmware = drivable here"]), el("span",{class:"tag cl"},["client-side = needs pm3"])]),
+    list
+  ]));
+
+  // opcode table
+  const opRows=Object.entries(OPS).map(([k,v])=>el("tr",{},[el("td",{class:"mono"},["0x"+v.toString(16).padStart(4,"0")]),el("td",{class:"mono"},[k])]));
+  main.appendChild(el("div",{class:"panel"},[
+    el("h3",{class:"sect-title"},["Opcodes wired in"]),
+    el("div",{class:"help"},["The subset of CMD_* values this build understands. Use any of them, or a custom opcode, in the Console."]),
+    el("table",{},[el("thead",{},[el("tr",{},[el("th",{},["value"]),el("th",{},["name"])])]),el("tbody",{},opRows)])
+  ]));
+}
+
+/* --------- LEDGER: session record --------- */
+function renderLedger(main){
+  if(!main) main=document.getElementById("main");
+  if(current!=="ledger"){ return; }
+  clear(main);
+  const body=el("tbody",{id:"ledgerBody"});
+  State.ledger.slice().reverse().slice(0,400).forEach(r=>{
+    body.appendChild(el("tr",{},[
+      el("td",{class:"mono small"},[r.ts]),
+      el("td",{},[el("span",{class:"tag "+(r.dir==="tx"?"cl":r.dir==="rx"?"fw":"")},[r.dir])]),
+      el("td",{class:"mono small"},[r.cmdName||r.cmd||"-"]),
+      el("td",{class:"mono small",style:"word-break:break-all"},[(r.note||"")+(r.hex?("  "+r.hex):"")])
+    ]));
+  });
+  main.appendChild(el("div",{class:"panel"},[
+    el("div",{class:"row",style:"justify-content:space-between"},[
+      el("div",{},[ el("div",{class:"eyebrow"},["Station 06"]), el("h2",{class:"sect-title"},["Session ledger"]) ]),
+      el("div",{class:"row"},[
+        el("button",{class:"btn ghost",onclick:exportLedger},["Export JSON"]),
+        el("button",{class:"btn ghost",onclick:exportNdjson},["Export NDJSON"]),
+        el("label",{class:"btn ghost",style:"display:inline-flex;align-items:center"},["Import",
+          el("input",{type:"file",accept:".json,.ndjson,application/json",style:"display:none",onchange:importLedger})]),
+        el("button",{class:"btn warn",onclick:()=>{ State.ledger=[]; renderLedger(); toast("Ledger cleared"); }},["Clear"])
+      ])
+    ]),
+    el("div",{class:"help"},["A timestamped record of every command and response this session. Exports are plain data you can keep as evidence; imports are shown as text only and never executed."]),
+    el("table",{},[el("thead",{},[el("tr",{},[el("th",{},["time"]),el("th",{},["dir"]),el("th",{},["cmd"]),el("th",{},["detail"])])]),body])
+  ]));
+}
+function download(name,text,type){
+  const blob=new Blob([text],{type:type||"application/json"}); const url=URL.createObjectURL(blob);
+  const a=el("a",{href:url,download:name}); document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function exportLedger(){ download("diviner-session.json", JSON.stringify({schema:"diviner-ledger",version:APP.version,records:State.ledger},null,2)); }
+function exportNdjson(){ download("diviner-session.ndjson", State.ledger.map(r=>JSON.stringify(r)).join("\n"),"application/x-ndjson"); }
+function importLedger(e){
+  const f=e.target.files[0]; if(!f) return; const rd=new FileReader();
+  rd.onload=()=>{ try{
+    const txt=String(rd.result); let recs=[];
+    if(f.name.endsWith(".ndjson")) recs=txt.split("\n").filter(Boolean).map(l=>JSON.parse(l));
+    else { const o=JSON.parse(txt); if(o&&o.schema==="diviner-ledger"&&Array.isArray(o.records)) recs=o.records; else throw new Error("not a diviner ledger"); }
+    // validate + coerce to inert strings
+    const clean=recs.filter(r=>r&&typeof r==="object").map(r=>({ts:String(r.ts||""),dir:String(r.dir||"sys"),cmd:r.cmd?String(r.cmd):null,cmdName:r.cmdName?String(r.cmdName):null,hex:r.hex?String(r.hex):null,note:r.note?String(r.note):null}));
+    State.ledger=clean; renderLedger(); toast("Imported "+clean.length+" records");
+  }catch(err){ toast("Import failed: "+err.message,true); } };
+  rd.readAsText(f); e.target.value="";
+}
+
+/* --------- ABOUT + self test --------- */
+function renderAbout(main){
+  const out=el("div",{id:"stOut",class:"mono small",style:"margin-top:10px"});
+  main.appendChild(el("div",{class:"panel"},[
+    el("div",{class:"eyebrow"},["Station 07"]),
+    el("h2",{class:"sect-title"},["About & self-test"]),
+    el("div",{class:"kv small",style:"margin:10px 0 16px"},[
+      el("b",{},["instrument"]),el("span",{},[APP.name+"  "+APP.fi]),
+      el("b",{},["version"]),el("span",{},["v"+APP.version]),
+      el("b",{},["license"]),el("span",{},["GPL-3.0"]),
+      el("b",{},["runs"]),el("span",{},["offline from disk, no server, no accounts, no telemetry"])
+    ]),
+    el("div",{class:"row"},[
+      el("button",{class:"btn",onclick:()=>runSelfTest(out)},["Run self-test"]),
+      el("button",{class:"btn ghost",onclick:cycleTheme},["Cycle theme"])
+    ]),
+    out
+  ]));
+  main.appendChild(el("div",{class:"panel"},[
+    el("h3",{class:"sect-title"},["What this is"]),
+    el("div",{class:"help"},["A single-file browser bench that speaks the Proxmark3 USB-CDC wire protocol directly over Web Serial. It drives the firmware primitives (identity, antenna tuning, HF and LF card identify, raw command console) and documents where the native client's own logic (demod, key cracking, dictionaries, Lua) takes over."]),
+    el("div",{class:"eyebrow",style:"margin-top:12px"},["New in v1.6"]),
+    el("ul",{class:"small muted",style:"line-height:1.7"},[
+      el("li",{},["Installable as an app (PWA) when opened from a hosted copy; still runs offline from a single file on disk."]),
+      el("li",{},["Ships with a README, a service worker, and a manifest for hosted deploys."])
+    ]),
+    (deferredInstall? el("div",{class:"row",style:"margin-top:8px"},[ el("button",{class:"btn",onclick:doInstall},["Install DIVINER"]) ]) : el("div",{class:"small muted",style:"margin-top:6px"},["To install, open the hosted copy in Chrome and use the browser's install control."])),
+    el("div",{class:"eyebrow",style:"margin-top:12px"},["Earlier: v1.5"]),
+    el("ul",{class:"small muted",style:"line-height:1.7"},[
+      el("li",{},["Bench station: identify the device from its capabilities frame (RDV4 vs generic) and see the full feature matrix."]),
+      el("li",{},["Contact smartcard: read the ATR and send ISO7816 APDUs through the RDV4 slot."]),
+      el("li",{},["Launch standalone modes, and export a session package for the TEST BENCH instrument (FI-081)."])
+    ]),
+    el("div",{class:"eyebrow",style:"margin-top:12px"},["Earlier: v1.4"]),
+    el("ul",{class:"small muted",style:"line-height:1.7"},[
+      el("li",{},["Forge station: the first that writes. Emulate a 14a card (type + UID)."]),
+      el("li",{},["MIFARE Classic block write: keyed (normal) and keyless (magic Gen1a), plus clone UID to block 0."]),
+      el("li",{},["T55xx block write and one-click EM410x-to-T55xx cloning (config + two data blocks)."]),
+      el("li",{},["Own-or-authorized posture throughout; EM4x50 write deliberately deferred."])
+    ]),
+    el("div",{class:"eyebrow",style:"margin-top:12px"},["Earlier: v1.3"]),
+    el("ul",{class:"small muted",style:"line-height:1.7"},[
+      el("li",{},["Capture station: sniff ISO14443-A into an annotated reader/tag trace ladder."]),
+      el("li",{},["MFKey64 key recovery running entirely in the browser (crapto1 port, verified against reference vectors)."]),
+      el("li",{},["Auto-extracts uid/nt/nr/ar/at from a sniffed authentication; manual nonce entry too."])
+    ]),
+    el("div",{class:"eyebrow",style:"margin-top:12px"},["Earlier: v1.2"]),
+    el("ul",{class:"small muted",style:"line-height:1.7"},[
+      el("li",{},["Exchange station: raw ISO14443-A transceive with optional select and CRC append."]),
+      el("li",{},["APDU bench with decoded preset chains: DESFire GetVersion, NDEF Type-4 read, EMV PPSE."]),
+      el("li",{},["MIFARE Classic keyed block read with trailer key and access parsing."]),
+      el("li",{},["iCLASS / Picopass CSN read. Full ISO7816 and DESFire status decoding."])
+    ]),
+    el("div",{class:"eyebrow",style:"margin-top:12px"},["Earlier: v1.1"]),
+    el("ul",{class:"small muted",style:"line-height:1.7"},[
+      el("li",{},["LF station: device-demod Read for EM410x, HID, ioProx and AWID (the Proxmark demodulates, authoritatively)."]),
+      el("li",{},["Browser DSP: raw sample acquire, BigBuf download, and a self-tested EM410x demodulator with a live waveform."]),
+      el("li",{},["Wiegand decode: 26-bit HID H10301 with parity verification, raw split for other lengths."]),
+      el("li",{},["T55xx detect and EM4x50 info as device commands."])
+    ]),
+    el("h3",{class:"sect-title",style:"margin-top:14px"},["Known limitations"]),
+    el("ul",{class:"small muted",style:"line-height:1.7"},[
+      el("li",{},["Web Serial is Chromium only. Firefox and Safari fall back to demo mode."]),
+      el("li",{},["Real hardware behaviour is validated only where a device is present. Demo mode proves the parsers and UI, not your specific firmware build."]),
+      el("li",{},["This is an identify and diagnose bench, not a cloning tool. It reads what a tag announces and does not authenticate or write."]),
+      el("li",{},["Client-side operations (nested / hardnested / dictionaries / DESFire APDU logic / Lua) are out of scope by design and are marked as such in Reference."]),
+      el("li",{},["Browser LF demod covers EM410x today. HID, ioProx, AWID and Indala use device Read; FDX-B and full T55xx block decode are on the roadmap."]),
+      el("li",{},["Card family from SAK and ATQA is a heuristic. Confirm anything important against your own records."])
+    ]),
+    el("h3",{class:"sect-title",style:"margin-top:14px"},["Credits"]),
+    el("div",{class:"small muted"},["Wire protocol, opcodes and struct layouts reverse-referenced from the RfidResearchGroup/proxmark3 firmware and client (GPL-3.0). CRC-16/ISO-IEC-14443-3-A implemented from the standard. No third-party code is bundled."]),
+    el("h3",{class:"sect-title",style:"margin-top:14px"},["Feedback"]),
+    el("div",{class:"small"},["Support and notes: ",el("a",{href:"https://buymeacoffee.com/mbparks",target:"_blank",rel:"noopener"},["buymeacoffee.com/mbparks"])])
+  ]));
+}
+function runSelfTest(out){
+  const res=selfTestAssertions();
+  clear(out);
+  out.appendChild(el("div",{style:"color:"+(res.fail?"var(--danger)":"var(--ok)")},[
+    (res.fail?"FAIL":"PASS")+": "+res.pass+" passed, "+res.fail+" failed"
+  ]));
+  if(res.fail){ res.fails.forEach(f=>out.appendChild(el("div",{style:"color:var(--danger)"},["  x "+f]))); }
+  else out.appendChild(el("div",{class:"muted"},["Wire codec, framing, CRC, parsers and demo transport all verified."]));
+}
+function selfTestAssertions(){
+  let pass=0,fail=0; const fails=[];
+  const ok=(n,c)=>{ if(c) pass++; else { fail++; fails.push(n); } };
+  const eqA=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+  // packing
+  ok("packLenNg ng bit", packLenNg(0x1234,true)===0x9234);
+  ok("packLenNg boundary", packLenNg(0x7fff,true)===0xffff);
+  ok("unpack round", (()=>{const u=unpackLenNg(0x9234);return u.length===0x1234&&u.ng;})());
+  // NG encode
+  { const f=encodeCommandNG(OPS.CMD_PING,null);
+    ok("NG magic", f[0]===0x50&&f[1]===0x4d&&f[2]===0x33&&f[3]===0x61);
+    ok("NG len/ng", f[4]===0x00&&f[5]===0x80);
+    ok("NG cmd", f[6]===0x09&&f[7]===0x01);
+    ok("NG sentinel", f[8]===0x61&&f[9]===0x33); }
+  // MIX encode
+  { const f=encodeCommandMIX(OPS.CMD_HF_ISO14443A_READER,[ISO14A_CONNECT,0,0],null);
+    ok("MIX len24 ng0", f[4]===0x18&&f[5]===0x00);
+    ok("MIX cmd 0385", f[6]===0x85&&f[7]===0x03);
+    ok("MIX arg0 LE", f[8]===0x01&&f[9]===0x00);
+    ok("MIX total", f.length===34); }
+  { const f=encodeCommandMIX(0x1234,[0x11,0x2233,0x44556677],[0xaa,0xbb]);
+    ok("MIX arg2 LE", f[24]===0x77&&f[25]===0x66&&f[26]===0x55&&f[27]===0x44);
+    ok("MIX payload after args", f[32]===0xaa&&f[33]===0xbb); }
+  // CRC KAT + cross-check
+  ok("crc14a KAT 0xBF05", crc14a(new TextEncoder().encode("123456789"))===0xBF05);
+  { const ref=(bytes)=>{ let c=0x6363; for(const b of bytes){ c^=b; for(let i=0;i<8;i++) c=(c&1)?((c>>>1)^0x8408):(c>>>1);} return c&0xffff; };
+    let good=true; for(let t=0;t<80;t++){ const n=1+(Math.random()*30|0); const b=new Uint8Array(n); for(let i=0;i<n;i++) b[i]=Math.random()*256|0; if(crc14a(b)!==ref(b)){good=false;break;} }
+    ok("crc14a vs bitwise (80 random)", good); }
+  // parser: build + split + resync
+  const build=(cmd,data)=>{ const d=data?new Uint8Array(data):new Uint8Array(0); const buf=new Uint8Array(10+d.length+2); const dv=new DataView(buf.buffer);
+    dv.setUint32(0,MAGIC_RESP,true); dv.setUint16(4,packLenNg(d.length,true),true); dv.setInt8(6,0); dv.setInt8(7,0); dv.setUint16(8,cmd,true); buf.set(d,10); dv.setUint16(10+d.length,POST_RESP,true); return buf; };
+  { const p=new FrameParser(); p.push(build(OPS.CMD_PING,[1,2,3,4])); const fr=p.drain();
+    ok("parse one", fr.length===1&&fr[0].cmd===OPS.CMD_PING&&eqA(fr[0].data,[1,2,3,4])&&fr[0].crcOk); }
+  { const full=build(OPS.CMD_ACK,[9,9,9]); const p=new FrameParser(); p.push(full.slice(0,5)); const f1=p.drain(); p.push(full.slice(5)); const f2=p.drain();
+    ok("parse split", f1.length===0&&f2.length===1&&eqA(f2[0].data,[9,9,9])); }
+  { const g=new Uint8Array([0,0xff,0x12,0x34]); const a=build(OPS.CMD_PING,[0xa]); const b=build(OPS.CMD_ACK,[0xb]); const cat=new Uint8Array(g.length+a.length+b.length); cat.set(g,0); cat.set(a,g.length); cat.set(b,g.length+a.length);
+    const p=new FrameParser(); p.push(cat); const fr=p.drain(); ok("resync + 2 frames", fr.length===2&&fr[0].cmd===OPS.CMD_PING&&fr[1].cmd===OPS.CMD_ACK); }
+  // real crc verify
+  { const d=new Uint8Array([5,6,7]); const pre=new Uint8Array(10+3); const dv=new DataView(pre.buffer);
+    dv.setUint32(0,MAGIC_RESP,true); dv.setUint16(4,packLenNg(3,true),true); dv.setInt8(6,0); dv.setInt8(7,0); dv.setUint16(8,OPS.CMD_PING,true); pre.set(d,10);
+    const rc=crc14a(pre); const buf=new Uint8Array(15); buf.set(pre,0); new DataView(buf.buffer).setUint16(13,rc,true);
+    const p=new FrameParser(); p.push(buf); const fr=p.drain(); ok("real CRC verifies", fr.length===1&&fr[0].crcOk); }
+  // card select + type
+  { const d=new Uint8Array(15); d.set([0xde,0xad,0xbe,0xef],0); d[10]=4; d[11]=0x04; d[13]=0x08; const c=parseCardSelect(d);
+    ok("cardselect", eqA(c.uid,[0xde,0xad,0xbe,0xef])&&c.sak===0x08);
+    ok("cardtype 1K", cardType(0x08,[0x04,0])==="MIFARE Classic 1K");
+    ok("cardtype DESFire", cardType(0x20,[0x44,0x03]).indexOf("ISO14443-4")===0); }
+  // tune
+  { const d=new Uint8Array(28); const dv=new DataView(d.buffer); dv.setUint32(4,18000,true); dv.setUint32(12,12000,true); dv.setUint32(16,21000,true); dv.setUint32(20,95,true); dv.setInt32(24,95,true);
+    const t=parseTune(d); ok("tune lf125", Math.abs(t.lf125-18)<1e-6); ok("tune hf", Math.abs(t.hf-12)<1e-6); ok("tune peakF", Math.abs(t.peakF-125)<0.02); }
+  // ascii
+  ok("ascii", extractAscii(new Uint8Array([0x50,0x4d,0x33,0x00]),3).includes("PM3"));
+  // LF: EM410x encode -> decode round trip (clean + noisy + inverted)
+  { const id=[0x1,0xA,0x2,0xB,0x3,0xC,0x4,0xD,0x5,0xE];
+    const r1=em410xDecode(em410xEncodeWave(id,16,3,60,0));
+    ok("em410x round trip", r1.ok && r1.id===em410xId10(id));
+    const r2=em410xDecode(em410xEncodeWave(id,16,3,60,16));
+    ok("em410x noisy round trip", r2.ok && r2.id===em410xId10(id));
+    const w=em410xEncodeWave(id,20,3,55,0); const inv=Int8Array.from(w,v=>Math.max(-128,Math.min(127,-v)));
+    ok("em410x inverted polarity", em410xDecode(inv).ok);
+    const n=new Int8Array(3000); for(let i=0;i<n.length;i++) n[i]=(Math.random()*200-100)|0;
+    ok("em410x rejects noise", !em410xDecode(n).ok); }
+  // LF: Wiegand 26-bit
+  { const b=wiegand26Encode(123,45678); const d=wiegand26Decode(b);
+    ok("wiegand26 fc/cn", d.facility===123&&d.card===45678);
+    ok("wiegand26 parity", d.parityOk===true);
+    const bad=wiegand26Encode(200,1000); bad[5]^=1; ok("wiegand26 bad parity", wiegand26Decode(bad).parityOk===false); }
+  // LF: MIX split + bigbuf reassembly
+  { const inner=new Uint8Array(24+4); const dv=new DataView(inner.buffer);
+    dv.setBigUint64(0,100n,true); dv.setBigUint64(8,4n,true); inner.set([1,2,3,4],24);
+    const m=decodeMix({ng:false,data:inner}); ok("decodeMix oldarg0", m.oldarg[0]===100n && m.data.length===4);
+    const chunk=(off,by,total)=>{ const b=new Uint8Array(24+by.length); const d=new DataView(b.buffer);
+      d.setBigUint64(0,BigInt(off),true); d.setBigUint64(8,BigInt(by.length),true); d.setBigUint64(16,BigInt(total),true); b.set(by,24); return {cmd:OPS.CMD_DOWNLOADED_BIGBUF,ng:false,data:b}; };
+    const buf=reassembleBigBuf([chunk(0,[1,2,3,4],8),chunk(4,[5,6,7,8],8)],OPS.CMD_DOWNLOADED_BIGBUF,8);
+    ok("bigbuf reassembly", buf.length===8 && buf[0]===1 && buf[7]===8); }
+  // HF: APDU build/parse + status
+  { const a=apduBuild({cla:0,ins:0xA4,p1:4,p2:0,data:[0x32,0x50],le:0}); ok("apdu build", eqA(Array.from(a),[0,0xA4,4,0,2,0x32,0x50,0]));
+    const r=parseApduResp(new Uint8Array([0x6f,0x1a,0x90,0x00])); ok("apdu ok 9000", r.ok && r.sw===0x9000);
+    const e=parseApduResp(new Uint8Array([0x6a,0x82])); ok("apdu 6A82 meaning", e.meaning.indexOf("not found")>=0);
+    ok("iso7816 61xx", iso7816Status(0x610f).indexOf("bytes still available")>=0); }
+  // HF: DESFire wrap + version + status
+  { ok("desfire wrap", eqA(Array.from(desfireWrap(0x60,null)),[0x90,0x60,0,0,0]));
+    ok("desfire status AF", desfireStatus(0xAF).indexOf("Additional")>=0);
+    const v=parseDesfireVersion(new Uint8Array([0x04,1,1,1,0,0x18,5]),new Uint8Array([0x04,1,1,1,4,0x18,5]),new Uint8Array([0x04,0x11,0x22,0x33,0x44,0x55,0x66,1,2,3,4,5,6,7]));
+    ok("desfire vendor/uid", v.hwVendor==="NXP" && v.uid==="04112233445566"); }
+  // HF: PPSE + NDEF
+  { const rec=[0x61,0x0b,0x4f,0x07,0xA0,0,0,0,0x03,0x10,0x10,0x87,1,1]; const a5=[0xa5,rec.length].concat(rec);
+    const df=[0x84,0x0e,0x32,0x50,0x41,0x59,0x2e,0x53,0x59,0x53,0x2e,0x44,0x44,0x46,0x30,0x31]; const fci=[0x6f,df.length+a5.length].concat(df,a5);
+    ok("ppse AID", parsePPSE(new Uint8Array(fci)).aids.includes("A0000000031010"));
+    const uri="ex.com"; const pay=[0x04].concat(Array.from(uri).map(c=>c.charCodeAt(0))); const nrec=[0xD1,1,pay.length,0x55].concat(pay);
+    const nd=parseNdefFile(new Uint8Array([0,nrec.length].concat(nrec))); ok("ndef URI", nd.records[0].decoded.value==="https://ex.com"); }
+  // HF: MIFARE + iCLASS
+  { const req=mfReadblockReq(4,0,[0xff,0xff,0xff,0xff,0xff,0xff]); ok("mf req", req[0]===4 && req.length===8);
+    ok("mf trailer detect", mfIsTrailer(3) && !mfIsTrailer(4));
+    const ic=parseIclassResp(new Uint8Array([1,0x41,0x87,0x66,0,0xfb,0xff,0x12,0xe0])); ok("iclass csn", ic.ok && ic.csn==="41876600FBFF12E0"); }
+  // MFKey64 / crapto1: recover a non-trivial key + a public vector, plus forward round-trip
+  { const rec=mfkey64(0xCAFEBABE,0x1234ABCD,0x89ABCDEF,0xB5CC8B2B,0xFB0353FC);
+    ok("mfkey64 non-trivial key", rec!==null && keyHex(rec)==="A0B1C2D3E4F5");
+    ok("mfkey64 public vector FFFF", keyHex(mfkey64(0x9C599B32,0x82A4166C,0xA1E458CE,0x6EEA41E0,0x5CADF439))==="FFFFFFFFFFFF");
+    const f=authForward(0x112233445566n,0xCAFEBABE,0x1234ABCD,0x89ABCDEF);
+    ok("crypto1 forward ar/at", f.ar===0xEDF1984B && f.at===0xFCC80F19);
+    ok("mfkey64 round trip", keyHex(mfkey64(0xCAFEBABE,0x1234ABCD,0x89ABCDEF,f.ar,f.at))==="112233445566"); }
+  // trace: build demo auth trace, parse, extract nonces
+  { const tr=buildDemoAuthTrace(0xA0B1C2D3E4F5n,0xCAFEBABE,0x1234ABCD,0x89ABCDEF); const recs=parseTrace(tr);
+    ok("trace parses 10 frames", recs.length===10);
+    const a=extractAuth(recs); ok("trace extracts auth", a!==null && a.uid===0xCAFEBABE && a.nt===0x1234ABCD); }
+  // write/emulate builders
+  { const sp=buildSimPayload(1,new Uint8Array([0x11,0x22,0x33,0x44]));
+    ok("sim payload 69 + flags", sp.length===69 && sp[0]===1 && sp[1]===0x10 && sp[3]===0x11);
+    const wd=buildKeyedWriteData(new Uint8Array([1,2,3,4,5,6]),new Uint8Array(16).fill(0xAB));
+    ok("keyed write 26 key+pad+block", wd.length===26 && wd[0]===1 && wd[6]===0 && wd[10]===0xAB);
+    const t=buildT55Write(1,0x00148040,0,false); ok("t55 write LE + block", t[0]===0x40 && t[3]===0x00 && t[8]===1 && t[9]===0);
+    const c=em410xToT55([0x0,0xF,0x0,0x3,0x6,0x8,0x5,0x6,0x8,0xB]);
+    const bits=[]; for(let i=31;i>=0;i--) bits.push((c.block1>>>i)&1); for(let i=31;i>=0;i--) bits.push((c.block2>>>i)&1);
+    ok("em410x clone == codeword", c.config===0x00148040 && bits.join("")===em410xFrame([0x0,0xF,0x0,0x3,0x6,0x8,0x5,0x6,0x8,0xB]).join("")); }
+  // bench: capabilities round-trip, smartcard, standalone, export
+  { const caps=buildCapabilities({features:{is_rdv4:true,compiled_with_flash:true,compiled_with_smartcard:true,compiled_with_iso14443a:true}});
+    const p=parseCapabilities(caps); ok("caps parse rdv4", p.ok && p.is_rdv4 && p.features.compiled_with_flash && variantLabel(p)==="Proxmark3 RDV4");
+    const a=parseAtr(new Uint8Array([0x05,0x3B,0x65,0x00,0x00,0x9c])); ok("atr parse", a.ok && a.atr_len===5 && atrInfo(a.atr).convention==="direct");
+    const sr=buildSmartRaw(SC.RAW|SC.CONNECT,[0,0xA4,4,0],0); ok("smart raw hdr", sr[0]===0x05 && sr[5]===4 && sr.length===11);
+    const st=buildStandalone("HF_MFCSIM"); ok("standalone pkt", st[0]===1 && st[1]===9 && String.fromCharCode(...st.slice(2,11))==="HF_MFCSIM");
+    const ex=buildTestBenchExport(APP,p,[{ts:"t",dir:"tx",cmdName:"CMD_PING"}]); ok("testbench export", ex.schema==="greenshoe.testbench.v1" && ex.device.variant.indexOf("RDV4")>=0); }
+  return {pass,fail,fails};
+}
+
+/* ------------------------------- PWA layer -------------------------------- */
+// Progressive enhancement: the file already runs offline from disk. When hosted over
+// http(s) it also becomes installable and cache-first. From file:// this is a no-op.
+const PWA_ICON_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#0b0f0d"/><circle cx="256" cy="256" r="150" fill="none" stroke="#46e0c8" stroke-width="14" opacity="0.5"/><circle cx="256" cy="256" r="96" fill="none" stroke="#c98a3a" stroke-width="14" opacity="0.7"/><path d="M256 96 L256 256 L372 314" fill="none" stroke="#46e0c8" stroke-width="20" stroke-linecap="round"/><circle cx="256" cy="256" r="20" fill="#c98a3a"/></svg>';
+function pwaIconUrl(){ return "data:image/svg+xml,"+encodeURIComponent(PWA_ICON_SVG); }
+function installManifest(){
+  try{
+    const icon=pwaIconUrl();
+    const manifest={ name:"DIVINER", short_name:"DIVINER", description:"Proxmark3 bench over Web Serial - a Green Shoe Garage Field Instrument.",
+      start_url:".", scope:".", display:"standalone", background_color:"#0b0f0d", theme_color:"#0b0f0d",
+      icons:[{src:icon,sizes:"512x512",type:"image/svg+xml",purpose:"any maskable"}] };
+    const blob=new Blob([JSON.stringify(manifest)],{type:"application/manifest+json"});
+    const link=document.createElement("link"); link.rel="manifest"; link.href=URL.createObjectURL(blob); document.head.appendChild(link);
+    const apple=document.createElement("link"); apple.rel="apple-touch-icon"; apple.href=icon; document.head.appendChild(apple);
+    const fav=document.createElement("link"); fav.rel="icon"; fav.href=icon; document.head.appendChild(fav);
+  }catch(e){}
+}
+let deferredInstall=null;
+window.addEventListener("beforeinstallprompt",(e)=>{ e.preventDefault(); deferredInstall=e; if(current==="about") render(); });
+async function doInstall(){ if(!deferredInstall){ toast("Install not available here (open the hosted copy in Chrome)",true); return; }
+  deferredInstall.prompt(); try{ await deferredInstall.userChoice; }catch(e){} deferredInstall=null; if(current==="about") render(); }
+function registerSW(){
+  if(!("serviceWorker" in navigator)) return;
+  if(location.protocol!=="https:" && location.protocol!=="http:") return; // file:// has no SW
+  navigator.serviceWorker.register("sw.js").catch(()=>{}); // sw.js ships in the repo for hosted deploys
+}
+
+/* ------------------------------- theme + boot ----------------------------- */
+const THEMES=["night","copper","hc"];
+function cycleTheme(){ const cur=document.body.getAttribute("data-theme"); const i=(THEMES.indexOf(cur)+1)%THEMES.length; document.body.setAttribute("data-theme",THEMES[i]); toast("Theme: "+THEMES[i]); if(tuneSvgRefs.length) drawTune(); }
+document.getElementById("themeBtn").addEventListener("click",cycleTheme);
+document.getElementById("verTag").textContent="v"+APP.version+" \u00b7 "+APP.fi;
+
+(async function boot(){
+  installManifest(); registerSW();
+  attachTransport(State.transport); await State.transport.connect();
+  connBadge(); buildTabs(); render();
+  logLedger("sys",null,null,"DIVINER "+APP.version+" ready (demo mode)");
+})();
+</script>
+</body>
+</html>
